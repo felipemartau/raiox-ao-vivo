@@ -557,7 +557,7 @@ function Espera({ titulo }: { titulo: string }) {
   return (
     <main className="glow-bg flex min-h-[100dvh] flex-col justify-center px-7">
       <h1 className="font-display text-[2.4rem] font-semibold leading-[1.08]">{titulo}</h1>
-      <p className="mt-4 text-xl leading-relaxed text-white/80">Segredo: não conte para ninguém o que apareceu no seu celular. Pode guardar o celular.</p>
+      <p className="mt-4 text-xl leading-relaxed text-white/80">Pode guardar o celular.</p>
     </main>
   );
 }
@@ -573,7 +573,6 @@ function Bonus({ onVer, onFim }: { onVer: () => void; onFim: () => void }) {
       <button onClick={onFim} className="mt-2 w-full rounded-2xl py-4 text-lg text-white/60">
         Não, terminar
       </button>
-      <p className="mt-6 text-white/55">Segredo: não conte para ninguém o que apareceu no seu celular.</p>
     </main>
   );
 }
