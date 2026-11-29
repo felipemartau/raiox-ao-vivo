@@ -378,6 +378,15 @@ ul.ck li::before{content:"";position:absolute;left:0;top:7px;width:24px;height:2
 .prova .pn{font-size:118px;font-weight:300;letter-spacing:-.05em;line-height:.95;color:var(--lime);white-space:nowrap}
 .prova p{font-size:31px;line-height:1.3;margin-top:22px;color:#fff;text-wrap:pretty}
 .prova small{display:block;font-size:22px;color:var(--dim);margin-top:18px}
+.mvp2{display:grid;grid-template-columns:1.4fr 1fr;gap:90px;margin-top:10px}
+.mvp2 .lab2{font-size:26px;font-weight:500;letter-spacing:.01em;margin-bottom:22px}
+.mvp2 ol{list-style:none;counter-reset:m;display:grid;gap:20px}
+.mvp2 ol li{counter-increment:m;display:grid;grid-template-columns:56px 1fr;align-items:center;font-size:35px;line-height:1.2}
+.mvp2 ol li::before{content:counter(m);width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;font-size:22px;font-weight:600;display:grid;place-items:center}
+.mvp2 ul{list-style:none;display:grid;gap:20px}
+.mvp2 ul li{font-size:33px;line-height:1.2;color:#5A5C88;padding-left:34px;position:relative}
+.mvp2 ul li::before{content:"";position:absolute;left:0;top:17px;width:16px;height:2px;background:#8A8CB0}
+.mvp2 .side{border-left:2px solid rgba(0,0,80,.15);padding-left:56px}
 </style>
 </head>
 <body>
@@ -746,10 +755,24 @@ ul.ck li::before{content:"";position:absolute;left:0;top:7px;width:24px;height:2
   </div>
 </section>
 
+<!-- 23b MVP MINIMO -->
+<section class="slide light" data-tr="push">
+  <h2 class="t" data-in="words" style="font-size:66px">O MVP: o mínimo para o <span class="nw">Raio-X</span> funcionar com as primeiras contas</h2>
+  <div class="ev">
+    <div class="mvp2">
+      <div data-in="rise" data-d="500"><p class="lab2">Entra no MVP</p>
+        <ol><li>Convite e página para pedir o laudo</li><li>Envio de dados por planilha, com aceite de LGPD</li><li>Laudo montado por um analista, a partir de um modelo</li><li>Devolutiva com a proposta do Data Sync</li><li>Medição no CRM, com UTM por versão do convite</li></ol></div>
+      <div class="side" data-in="rise" data-d="700"><p class="lab2">Fica para depois</p>
+        <ul><li>Laudo gerado por IA</li><li>Conexão automática com as fontes</li><li>Painel de autoatendimento</li></ul></div>
+    </div>
+    <p class="note" data-in="fade" data-d="1000" style="margin-top:40px;color:#4A4C7A">O MVP está pronto quando 2 contas parceiras recebem o laudo e apontam algo que não sabiam.</p>
+  </div>
+</section>
+
 <!-- 24 PLANO -->
 <section class="slide">
-  <h2 class="t" data-in="words" style="font-size:62px">O plano para a WPP: seis sprints de duas semanas, os 90 dias do piloto</h2>
-  <div class="ev"><div class="plan6 roomy"><div class="sp" data-in="rise" data-d="400"><p class="k">Sprint 1</p><p class="spx">Fazer o <span class='nw'>Raio-X</span> à mão para 2 contas parceiras e ver se o laudo mostra algo que elas não sabiam.</p></div><div class="sp" data-in="rise" data-d="480"><p class="k">Sprint 2</p><p class="spx">Colocar a página no ar e mandar as mensagens A e B para as 48 contas.</p></div><div class="sp" data-in="rise" data-d="560"><p class="k">Sprint 3</p><p class="spx">Receber os dados de quem pediu e gerar o laudo com IA, revisado por um analista.</p></div><div class="sp" data-in="rise" data-d="640"><p class="k">Sprint 4</p><p class="spx">Apresentar cada laudo numa reunião e levar a proposta do Data Sync.</p></div><div class="sp" data-in="rise" data-d="720"><p class="k">Sprint 5</p><p class="spx">Fechar os primeiros contratos e conectar as fontes do cliente ao painel.</p></div><div class="sp" data-in="rise" data-d="800"><p class="k">Sprint 6</p><p class="spx">Comparar A e B, contar leads e contratos e decidir se o <span class='nw'>Raio-X</span> continua.</p></div></div></div>
+  <h2 class="t" data-in="words" style="font-size:62px">O plano para a WPP: seis sprints de duas semanas para construir e testar o MVP</h2>
+  <div class="ev"><div class="plan6 roomy"><div class="sp" data-in="rise" data-d="400"><p class="k">Sprint 1</p><p class="spx">Montar o modelo do laudo e fazer o <span class='nw'>Raio-X</span> à mão para 2 contas parceiras.</p></div><div class="sp" data-in="rise" data-d="480"><p class="k">Sprint 2</p><p class="spx">Colocar no ar a página de pedido e o envio de dados com LGPD.</p></div><div class="sp" data-in="rise" data-d="560"><p class="k">Sprint 3</p><p class="spx">Escrever os convites A e B, ligar o CRM e mandar a primeira onda.</p></div><div class="sp" data-in="rise" data-d="640"><p class="k">Sprint 4</p><p class="spx">Entregar os primeiros laudos e fazer as devolutivas com proposta.</p></div><div class="sp" data-in="rise" data-d="720"><p class="k">Sprint 5</p><p class="spx">Mandar a segunda onda e ajustar o laudo pelo que as contas perguntaram.</p></div><div class="sp" data-in="rise" data-d="800"><p class="k">Sprint 6</p><p class="spx">Comparar A e B, contar os contratos e decidir o que automatizar.</p></div></div></div>
 </section>
 
 <!-- 25 EXPERIMENTO -->
@@ -1028,7 +1051,7 @@ function go(n,instant=false){
   {const d=n>cur?1:-1;while(n>0&&n<slides.length-1&&n!==cur&&needSkip(slides[n]))n+=d}
   if(n<0||n>=slides.length||n===cur)return;settle();
   const from=cur>=0?slides[cur]:null,to=slides[n],dir=n>cur?1:-1;
-  const blk=i=>[0,9,15,21,27].filter(x=>x<=i).length,vert=cur>=0&&blk(cur)!==blk(n);
+  const blk=i=>[0,9,15,21,28].filter(x=>x<=i).length,vert=cur>=0&&blk(cur)!==blk(n);
   const D=vert?{x:0,y:dir}:{x:dir,y:0};window.__dirv=(!from||instant||RM)?null:D;
   hookLeave(from,dir);reset(to);to.classList.add('on');
   cur=n;window.__cur=n;document.getElementById('prog').style.width=((n+1)/slides.length*100)+'%';try{history.replaceState(null,'','#'+(n+1))}catch(e){}
