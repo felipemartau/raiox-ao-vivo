@@ -20,6 +20,7 @@ type Tela =
   | 'espera'
   | 'encerrado'
   | 'revelado'
+  | 'bonus'
   | 'rx-problema'
   | 'rx-scan'
   | 'rx-laudo';
@@ -36,6 +37,7 @@ export default function Teste() {
   const [slot, setSlot] = useState<{ dia: Date; hora: string } | null>(null);
   const [erro, setErro] = useState('');
   const [popup, setPopup] = useState(false);
+  const [rxOrigem, setRxOrigem] = useState<'bonus' | 'revelado'>('revelado');
   const [feito, setFeito] = useState(() => local.get('feito'));
   const telaRef = useRef(tela);
   telaRef.current = tela;
@@ -131,7 +133,7 @@ export default function Teste() {
   if (tela === 'problema' || tela === 'rx-problema')
     return (
       <Marca>
-        <EscolhaProblema empresa={FARMALUME} onPick={(p) => (setProblema(p), setTela(tela === 'problema' ? 'scan' : 'rx-scan'))} onBack={tela === 'problema' ? () => setTela('email') : () => setTela('revelado')} />
+        <EscolhaProblema empresa={FARMALUME} onPick={(p) => (setProblema(p), setTela(tela === 'problema' ? 'scan' : 'rx-scan'))} onBack={tela === 'problema' ? () => setTela('email') : () => setTela(rxOrigem)} />
       </Marca>
     );
   if (tela === 'scan' || tela === 'rx-scan')
@@ -165,9 +167,15 @@ export default function Teste() {
                 </button>
               </div>
             ) : (
-              <a href="/raiox" className="mt-8 block w-full rounded-2xl bg-lime py-4 text-center font-display text-lg font-semibold text-ink-2 active:scale-[0.98]">
-                Fazer o Raio-X de outra empresa
-              </a>
+              rxOrigem === 'bonus' ? (
+                <button onClick={() => setTela('espera')} className="mt-8 w-full rounded-2xl bg-lime py-4 font-display text-lg font-semibold text-ink-2 active:scale-[0.98]">
+                  Terminar
+                </button>
+              ) : (
+                <a href="/raiox" className="mt-8 block w-full rounded-2xl bg-lime py-4 text-center font-display text-lg font-semibold text-ink-2 active:scale-[0.98]">
+                  Fazer o Raio-X de outra empresa
+                </a>
+              )
             )
           }
         />
@@ -187,10 +195,11 @@ export default function Teste() {
         </section>
       </Marca>
     );
-  if (tela === 'perguntas') return <Perguntas onBack={voltarCaixa} onDone={() => (local.set('terminou', '1'), setTela('espera'))} />;
+  if (tela === 'perguntas') return <Perguntas onBack={voltarCaixa} onDone={() => (local.set('terminou', '1'), setTela(grupo === 'A' ? 'bonus' : 'espera'))} />;
   if (tela === 'espera') return <Espera titulo="Obrigado." />;
   if (tela === 'encerrado') return <Espera titulo="O tempo acabou." />;
-  if (tela === 'revelado') return <Revelacao grupo={grupo} onRaioX={() => setTela('rx-problema')} />;
+  if (tela === 'bonus') return <Bonus onVer={() => (setRxOrigem('bonus'), setTela('rx-problema'))} onFim={() => setTela('espera')} />;
+  if (tela === 'revelado') return <Revelacao grupo={grupo} onRaioX={() => (setRxOrigem('revelado'), setTela('rx-problema'))} />;
   return <Persona onStart={() => void entrar()} erro={erro} />;
 }
 
@@ -533,7 +542,23 @@ function Espera({ titulo }: { titulo: string }) {
   return (
     <main className="glow-bg flex min-h-[100dvh] flex-col justify-center px-7">
       <h1 className="font-display text-[2.4rem] font-semibold leading-[1.08]">{titulo}</h1>
-      <p className="mt-4 text-xl leading-relaxed text-white/80">Pode guardar o celular.</p>
+      <p className="mt-4 text-xl leading-relaxed text-white/80">Segredo: não conte para ninguém o que apareceu no seu celular. Pode guardar o celular.</p>
+    </main>
+  );
+}
+
+function Bonus({ onVer, onFim }: { onVer: () => void; onFim: () => void }) {
+  return (
+    <main className="glow-bg flex min-h-[100dvh] flex-col justify-center px-7">
+      <h1 className="font-display text-[2.3rem] font-semibold leading-[1.08]">Obrigado. Antes de guardar o celular:</h1>
+      <p className="mt-4 text-xl leading-relaxed text-white/80">quer ver como seria um diagnóstico da Farmalume, cruzando a mídia com a venda das lojas?</p>
+      <button onClick={onVer} className="mt-8 w-full rounded-2xl bg-lime py-5 font-display text-xl font-semibold text-ink-2 active:scale-[0.98]">
+        Ver o diagnóstico
+      </button>
+      <button onClick={onFim} className="mt-2 w-full rounded-2xl py-4 text-lg text-white/60">
+        Não, terminar
+      </button>
+      <p className="mt-6 text-white/55">Segredo: não conte para ninguém o que apareceu no seu celular.</p>
     </main>
   );
 }
