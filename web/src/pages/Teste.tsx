@@ -206,7 +206,8 @@ function Persona({ onStart, erro }: { onStart: () => void; erro: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-8 text-lg leading-relaxed text-white/75">
+      <p className="mt-7 rounded-2xl bg-white/[0.07] p-4 text-lg font-medium leading-snug ring-1 ring-lime/40">{PERSONA.aviso}</p>
+      <p className="mt-6 text-lg leading-relaxed text-white/75">
         Você acabou de chegar no escritório. Faça o que faria de verdade: abra o que importa, ignore o que não importa, e pode largar no meio se perder o interesse.
       </p>
       <div className="flex-1" />

@@ -18,6 +18,7 @@ export const PERSONA = {
   cargo: 'Diretor(a) de marketing',
   empresa: 'Farmalume',
   linhas: ['Rede de 380 farmácias no Sudeste', 'R$ 2,4 milhões por mês em mídia', 'Meta do ano: vender mais nas lojas sem aumentar a verba'],
+  aviso: 'Você nunca trabalhou com a WPP Media e não sabe o que é o Data Sync. Responda como essa pessoa responderia.',
 };
 
 const outros: Email[] = [
@@ -128,7 +129,7 @@ export const PERGUNTAS = {
     ],
   },
   faz: {
-    texto: 'Pelo que você viu, o que o Data Sync faz?',
+    texto: 'Só pelo que você viu nos e-mails, o que o Data Sync faz?',
     opcoes: [
       { id: 'cruza', texto: 'Cruza mídia e vendas para mostrar o que a mídia vende' },
       { id: 'compra', texto: 'Compra espaço de mídia nas redes de farmácia' },
