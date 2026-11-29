@@ -119,48 +119,69 @@ export function caixa(grupo: Grupo): Email[] {
 /** Agendamento do grupo A: o primeiro horário livre é daqui a 9 dias. */
 export const DIAS_ATE_REUNIAO = 9;
 
-export const PERGUNTAS = {
-  novo: {
-    texto: 'O e-mail da WPP Media te mostrou algo novo sobre a Farmalume?',
+export const EMAIL_IDS = ['ceo', 'ti', 'wpp', 'promo', 'grafica', 'rh', 'forum', 'banco'];
+
+/**
+ * Perguntas finais, iguais para os dois grupos. As três primeiras escondem a WPP no meio
+ * de opções reais (escolha com custo); a pergunta direta sobre valor vem por último.
+ * Opções "emails" mostram a caixa de entrada do próprio grupo.
+ */
+export type Pergunta = { id: string; texto: string; opcoes: { id: string; texto: string }[] | 'emails'; alvo: string[] };
+export const PERGUNTAS: Pergunta[] = [
+  { id: 'atencao', texto: 'Qual e-mail mais chamou a sua atenção hoje?', opcoes: 'emails', alvo: ['wpp'] },
+  { id: 'primeiro', texto: 'Qual você responderia primeiro?', opcoes: 'emails', alvo: ['wpp'] },
+  {
+    id: 'tempo30',
+    texto: 'Você tem 30 minutos livres esta semana. Onde colocaria?',
     opcoes: [
-      { id: 'sim', texto: 'Sim' },
+      { id: 'relatorio', texto: 'Terminar o relatório da CEO' },
+      { id: 'wpp', texto: 'Conversar com a WPP sobre a mídia' },
+      { id: 'curso', texto: 'Curso de liderança' },
+      { id: 'forum', texto: 'Inscrição no Fórum Varejo Farma' },
+    ],
+    alvo: ['wpp'],
+  },
+  {
+    id: 'proximo',
+    texto: 'Se a WPP mandar outro e-mail amanhã, você abre?',
+    opcoes: [
+      { id: 'sim', texto: 'Sim, na hora' },
+      { id: 'talvez', texto: 'Talvez, se o assunto for bom' },
       { id: 'nao', texto: 'Não' },
+    ],
+    alvo: ['sim'],
+  },
+  {
+    id: 'valor',
+    texto: 'Sendo sincero: você viu algum valor no e-mail da WPP?',
+    opcoes: [
+      { id: 'bastante', texto: 'Sim, bastante' },
+      { id: 'pouco', texto: 'Um pouco' },
+      { id: 'nenhum', texto: 'Nenhum' },
       { id: 'naoabri', texto: 'Não abri esse e-mail' },
     ],
+    alvo: ['bastante', 'pouco'],
   },
-  faz: {
-    texto: 'Só pelo que você viu nos e-mails, o que o Data Sync faz?',
-    opcoes: [
-      { id: 'cruza', texto: 'Cruza mídia e vendas para mostrar o que a mídia vende' },
-      { id: 'compra', texto: 'Compra espaço de mídia nas redes de farmácia' },
-      { id: 'cria', texto: 'Cria campanhas e anúncios para a marca' },
-      { id: 'naosei', texto: 'Não sei dizer' },
-    ],
-    certa: 'cruza',
-  },
-  passo: {
-    texto: 'Qual seria o seu próximo passo com a WPP Media?',
-    opcoes: [
-      { id: 'agora', texto: 'Falar com eles esta semana' },
-      { id: 'depois', texto: 'Ver depois' },
-      { id: 'ignorar', texto: 'Ignorar' },
-    ],
-  },
-} as const;
+];
+export const opcoesIds = (q: Pergunta) => (q.opcoes === 'emails' ? EMAIL_IDS : q.opcoes.map((o) => o.id));
 
-export type Respostas = { novo: string; faz: string; passo: string };
+/** Telas que contam como "lendo o conteúdo da WPP" (agenda e formulário não contam: são preenchimento). */
+export const TELAS_LEITURA = ['email-wpp', 'agendado', 'problema', 'scan', 'laudo', 'pedido'];
 
 export type GrupoView = {
   n: number;
   abriram: number; // abriram o e-mail da WPP
+  clicaram: number; // clicaram no botão do e-mail da WPP
   valor: number; // B: viram o laudo (A só vê valor na reunião)
   passo: number; // deram o próximo passo: A marcou a reunião, B pediu o laudo com os próprios dados
   terminaram: number; // responderam as perguntas
-  novo: number; // "mostrou algo novo" = sim
-  acertou: number; // acertaram o que o Data Sync faz
-  agora: number; // falar esta semana
-  depois: number;
-  ignorar: number;
+  atencao: number; // o e-mail da WPP foi o que mais chamou a atenção
+  primeiro: number; // responderiam primeiro o e-mail da WPP
+  tempo30: number; // dariam os 30 minutos livres para a WPP
+  proximo: number; // abririam na hora o próximo e-mail da WPP
+  viuValor: number; // viram algum valor (bastante ou um pouco)
+  segundosAteAbrir: number | null; // mediana, da caixa aberta até abrir o e-mail da WPP
+  segundosLendo: number | null; // mediana do tempo lendo o conteúdo da WPP, entre quem abriu
   segundosAteValor: number | null; // mediana, do e-mail aberto até o valor
 };
 

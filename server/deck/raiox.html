@@ -387,6 +387,27 @@ ul.ck li::before{content:"";position:absolute;left:0;top:7px;width:24px;height:2
 .mvp2 ul li{font-size:33px;line-height:1.2;color:#5A5C88;padding-left:34px;position:relative}
 .mvp2 ul li::before{content:"";position:absolute;left:0;top:17px;width:16px;height:2px;background:#8A8CB0}
 .mvp2 .side{border-left:2px solid rgba(0,0,80,.15);padding-left:56px}
+.fun{display:grid;grid-template-columns:1fr 330px 1fr;row-gap:14px;align-items:center;margin-top:4px}
+.fun .hd{font-size:26px;color:var(--mist);padding-bottom:6px}
+.fun .hd.a{text-align:right}.fun .hd.b{color:var(--lime)}
+.fun .lb{text-align:center;font-size:27px;line-height:1.15;color:#fff;padding:0 16px}
+.fun .fa,.fun .fb{display:flex;align-items:center;gap:18px;height:74px}
+.fun .fa{flex-direction:row-reverse}
+.fun .bar2{height:100%;width:0;border-radius:14px;transition:width 1.1s cubic-bezier(.2,.8,.2,1);flex:none}
+.fun .fa .bar2{background:linear-gradient(270deg,#7A7CA6,#55577F)}
+.fun .fb .bar2{background:linear-gradient(90deg,#C6FF6E,#9BE52E)}
+.fun .val{display:flex;flex-direction:column;line-height:1;flex:none;width:130px}
+.fun .fa .val{align-items:flex-end}
+.fun .val b{font-size:44px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fun .fb .val b{color:var(--lime)}
+.fun .val small{font-size:20px;color:var(--dim);margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+.tile{background:var(--panel);border:1px solid var(--edge);border-radius:24px;padding:22px 28px}
+.tile p{font-size:24px;color:var(--mist)}
+.tile div{display:flex;align-items:baseline;gap:14px;margin-top:10px;font-variant-numeric:tabular-nums}
+.tile .a{font-size:38px;color:#A6A8C9;font-weight:500}
+.tile .b{font-size:46px;color:var(--lime);font-weight:500}
+.tile small{font-size:22px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -784,9 +805,18 @@ ul.ck li::before{content:"";position:absolute;left:0;top:7px;width:24px;height:2
   </div>
 </section>
 
-<!-- 26c REVELACAO: RESULTADO -->
+<!-- 26c REVELACAO: FUNIL -->
 <section class="slide" data-tr="slide" data-hook="rev2" data-needs="teste">
-  <h2 class="t" data-in="words" style="font-size:68px">O resultado desta sala</h2>
+  <h2 class="t" data-in="words" style="font-size:64px">O funil desta sala</h2>
+  <div class="ev">
+    <div class="fun"></div>
+    <div class="tiles"></div>
+  </div>
+</section>
+
+<!-- 26d REVELACAO: RESPOSTAS -->
+<section class="slide" data-tr="slide" data-hook="rev3" data-needs="teste">
+  <h2 class="t" data-in="words" style="font-size:64px">O que a sala respondeu</h2>
   <div class="ev">
     <div class="rvleg" data-in="fade" data-d="300"><span><i></i>A, convite para reunião</span><span class="b"><i></i>B, <span class="nw">Raio-X</span></span></div>
     <div class="rv"></div>
@@ -986,17 +1016,28 @@ HOOKS.qr={enter(s){const host=API?API.replace(/^https?:\/\//,''):location.host;s
 HOOKS.video={enter(s){const v=s.querySelector('video');if(!v.src)v.src=API+'/raiox-lancamento.mp4';try{v.currentTime=0}catch(e){}setTimeout(()=>v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})}),500)},
   leave(s){const v=s.querySelector('video');v.pause()}};
 HOOKS.rev1={enter(s){const T=window.__teste;if(T){s.querySelector('.rvna').textContent=T.A.n+' pessoas';s.querySelector('.rvnb').textContent=T.B.n+' pessoas';if(T.fase!=='revelado')setFase('revelado').then(pollT)}},leave(){}};
-HOOKS.rev2={enter(s){const T=window.__teste,box=s.querySelector('.rv');if(!T)return;
-    const M=[['Abriram o e-mail da WPP','abriram'],['Deram o próximo passo: A marcou reunião, B pediu o laudo completo','passo'],['Dizem que o e-mail mostrou algo novo','novo'],['Sabem o que o Data Sync faz','acertou'],['Querem falar com a WPP esta semana','agora']];
+const fmtS=x=>x==null?'sem dado':x>=60?`${Math.floor(x/60)} min ${String(Math.round(x%60)).padStart(2,'0')} s`:`${Math.round(x)} s`;
+const countTo=(e,v,suf='%')=>{const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1100);e.textContent=Math.round(v*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+HOOKS.rev2={enter(s){const T=window.__teste;if(!T)return;const box=s.querySelector('.fun'),tl=s.querySelector('.tiles');
+    const st=[['Receberam o <span class="nw">e-mail</span>','n'],['Abriram o <span class="nw">e-mail</span> da WPP','abriram'],['Clicaram no botão do <span class="nw">e-mail</span>','clicaram'],['Deram o próximo passo<br><small style="font-size:20px;color:var(--dim)">A marcou reunião, B pediu o laudo completo</small>','passo']];
+    box.innerHTML=`<div class="hd a">A, convite para reunião</div><div></div><div class="hd b">B, <span class="nw">Raio-X</span></div>`;
+    st.forEach(([nome,k],i)=>{const a=k==='n'?100:pctg(T.A[k],T.A.n),b=k==='n'?100:pctg(T.B[k],T.B.n),na=T.A[k==='n'?'n':k],nb=T.B[k==='n'?'n':k];
+      const ra=document.createElement('div');ra.className='fa';ra.innerHTML=`<i class="bar2"></i><span class="val"><b>0%</b><small>${na} ${na===1?'pessoa':'pessoas'}</small></span>`;
+      const lb=document.createElement('div');lb.className='lb';lb.innerHTML=nome;
+      const rb=document.createElement('div');rb.className='fb';rb.innerHTML=`<i class="bar2"></i><span class="val"><b>0%</b><small>${nb} ${nb===1?'pessoa':'pessoas'}</small></span>`;
+      [ra,lb,rb].forEach(el=>{box.appendChild(el);el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:500,delay:300+i*140,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
+      setTimeout(()=>{ra.querySelector('.bar2').style.width=`calc((100% - 150px) * ${a/100})`;rb.querySelector('.bar2').style.width=`calc((100% - 150px) * ${b/100})`;countTo(ra.querySelector('b'),a);countTo(rb.querySelector('b'),b)},450+i*140)});
+    const tiles=[['Tempo até abrir o e-mail da WPP',fmtS(T.A.segundosAteAbrir),fmtS(T.B.segundosAteAbrir)],['Tempo lendo o conteúdo da WPP',fmtS(T.A.segundosLendo),fmtS(T.B.segundosLendo)],['Tempo até ver valor','9 dias',fmtS(T.B.segundosAteValor)]];
+    tl.innerHTML='';tiles.forEach(([t,a,b],i)=>{const d=document.createElement('div');d.className='tile';d.innerHTML=`<p></p><div><span class="a"></span><small>contra</small><span class="b"></span></div>`;d.querySelector('p').textContent=t;d.querySelector('.a').textContent=a;d.querySelector('.b').textContent=b;tl.appendChild(d);
+      d.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:500,delay:1000+i*120,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})},leave(){}};
+HOOKS.rev3={enter(s){const T=window.__teste,box=s.querySelector('.rv');if(!T)return;
+    const M=[['A WPP foi o e-mail que mais chamou atenção','atencao'],['Responderiam a WPP primeiro','primeiro'],['Dariam os 30 minutos livres à WPP','tempo30'],['Abririam o próximo e-mail da WPP na hora','proximo'],['Viram algum valor no e-mail','viuValor']];
     box.innerHTML='';
-    M.forEach(([nome,k],i)=>{const a=pctg(T.A[k],T.A.n),b=pctg(T.B[k],T.B.n);const r=document.createElement('div');r.className='rvr';
+    M.forEach(([nome,k],i)=>{const a=pctg(T.A[k],T.A.terminaram),b=pctg(T.B[k],T.B.terminaram);const r=document.createElement('div');r.className='rvr';
       r.innerHTML=`<span></span><div class="rvb"><div><i><u></u></i><em>0%</em></div><div class="b"><i><u></u></i><em>0%</em></div></div>`;r.querySelector('span').textContent=nome;box.appendChild(r);
       r.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:500,delay:350+i*110,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
       const u=r.querySelectorAll('u'),em=r.querySelectorAll('em');
-      setTimeout(()=>{u[0].style.width=a+'%';u[1].style.width=b+'%';[[em[0],a],[em[1],b]].forEach(([e,v])=>{const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1100);e.textContent=Math.round(v*(1-Math.pow(1-p,3)))+'%';if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})},500+i*110)});
-    const t=document.createElement('div');t.className='rvr';const sb=T.B.segundosAteValor;
-    t.innerHTML=`<span>Tempo até ver valor</span><p class="rvt"><span class="a">9 dias</span><small>contra</small><span class="b"></span></p>`;t.querySelector('.b').textContent=sb==null?'sem dado':sb+' segundos';box.appendChild(t);
-    t.animate([{opacity:0},{opacity:1}],{duration:500,delay:350+M.length*110+300,fill:'backwards'})},leave(){}};
+      setTimeout(()=>{u[0].style.width=a+'%';u[1].style.width=b+'%';countTo(em[0],a);countTo(em[1],b)},500+i*110)})},leave(){}};
 const hookEnter=s=>{const h=s.dataset.hook;if(h&&HOOKS[h])HOOKS[h].enter(s)};
 const hookLeave=(s,dir)=>{const h=s&&s.dataset.hook;if(h&&HOOKS[h])HOOKS[h].leave(s,dir)};
 

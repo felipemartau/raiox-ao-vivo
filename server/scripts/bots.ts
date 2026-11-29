@@ -29,19 +29,24 @@ async function celular(i: number) {
   let viuValor = false;
   if (abriu) {
     await send({ token, etapa: 'abriu' });
+    if (Math.random() < (b ? 0.85 : 0.5)) await send({ token, etapa: 'clique' });
     await wait(b ? 30000 + Math.random() * 25000 : 40000 + Math.random() * 30000);
     viuValor = Math.random() < (b ? 0.85 : 0.35);
     if (viuValor && b) await send({ token, etapa: 'valor' });
     if (viuValor && Math.random() < (b ? 0.7 : 1)) await send({ token, etapa: 'passo' });
   }
+  if (abriu) await send({ token, etapa: 'tempo', ms: Math.round((b ? 40 : 15) * 1000 * (0.5 + Math.random())) });
   if (Math.random() < 0.1) return; // largou no meio
   await wait(1000 + Math.random() * 3000);
+  const gosta = viuValor && b;
   await send({
     token,
     etapa: 'respostas',
-    novo: !abriu ? 'naoabri' : viuValor && b ? pick(['sim', 'sim', 'sim', 'nao']) : pick(['nao', 'nao', 'sim']),
-    faz: viuValor && b ? pick(['cruza', 'cruza', 'cruza', 'naosei']) : pick(['cruza', 'compra', 'cria', 'naosei']),
-    passo: viuValor && b ? pick(['agora', 'agora', 'depois']) : pick(['agora', 'depois', 'ignorar', 'ignorar']),
+    atencao: gosta ? pick(['wpp', 'wpp', 'ceo']) : pick(['ceo', 'promo', 'wpp', 'ti']),
+    primeiro: gosta ? pick(['wpp', 'ceo', 'ceo']) : pick(['ceo', 'ceo', 'ti', 'wpp']),
+    tempo30: gosta ? pick(['wpp', 'wpp', 'relatorio']) : pick(['relatorio', 'curso', 'wpp', 'forum']),
+    proximo: gosta ? pick(['sim', 'sim', 'talvez']) : pick(['talvez', 'nao', 'sim']),
+    valor: !abriu ? 'naoabri' : gosta ? pick(['bastante', 'bastante', 'pouco']) : pick(['pouco', 'nenhum', 'nenhum']),
   });
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EMPRESAS, type Problema } from '../../../shared/raiox.ts';
-import { caixa, DIAS_ATE_REUNIAO, EMAIL_A, PERGUNTAS, PERSONA, type Email, type Grupo } from '../../../shared/teste.ts';
+import { caixa, DIAS_ATE_REUNIAO, EMAIL_A, PERGUNTAS, PERSONA, TELAS_LEITURA, type Email, type Grupo } from '../../../shared/teste.ts';
 import { fetchEu, local, sendTeste } from '../lib/api.ts';
 import { EscolhaProblema, LaudoView, Varredura } from './RaioX.tsx';
 
@@ -72,6 +72,18 @@ export default function Teste() {
     return () => clearInterval(id);
   }, []);
 
+  // Tempo lendo o conteúdo da WPP: e-mail da WPP, laudo e confirmações (agenda e formulário não contam).
+  const chaveLeitura = tela === 'email' ? (aberto?.wpp ? 'email-wpp' : '') : tela;
+  useEffect(() => {
+    if (!TELAS_LEITURA.includes(chaveLeitura)) return;
+    const t0 = Date.now();
+    const enviar = () => {
+      const ms = Date.now() - t0;
+      if (ms > 400) void sendTeste({ etapa: 'tempo', ms });
+    };
+    return enviar;
+  }, [chaveLeitura]);
+
   useEffect(() => {
     window.scrollTo({ top: 0 });
     setPopup(false);
@@ -123,7 +135,7 @@ export default function Teste() {
         email={aberto}
         onBack={voltarCaixa}
         feito={aberto.wpp ? feito : null}
-        acao={aberto.wpp ? (grupo === 'A' ? { texto: 'Escolher um horário', ir: () => setTela('agenda') } : { texto: 'Ver o diagnóstico da Farmalume', ir: () => setTela('problema') }) : undefined}
+        acao={aberto.wpp ? (grupo === 'A' ? { texto: 'Escolher um horário', ir: () => (void sendTeste({ etapa: 'clique' }), setTela('agenda')) } : { texto: 'Ver o diagnóstico da Farmalume', ir: () => (void sendTeste({ etapa: 'clique' }), setTela('problema')) }) : undefined}
       />
     );
   if (tela === 'agenda') return <Agenda onBack={() => setTela('email')} onPick={(s) => (setSlot(s), setTela('form'))} />;
@@ -195,7 +207,7 @@ export default function Teste() {
         </section>
       </Marca>
     );
-  if (tela === 'perguntas') return <Perguntas onBack={voltarCaixa} onDone={() => (local.set('terminou', '1'), setTela(grupo === 'A' ? 'bonus' : 'espera'))} />;
+  if (tela === 'perguntas' && grupo) return <Perguntas grupo={grupo} onBack={voltarCaixa} onDone={() => (local.set('terminou', '1'), setTela(grupo === 'A' ? 'bonus' : 'espera'))} />;
   if (tela === 'espera') return <Espera titulo="Obrigado." />;
   if (tela === 'encerrado') return <Espera titulo="O tempo acabou." />;
   if (tela === 'bonus') return <Bonus onVer={() => (setRxOrigem('bonus'), setTela('rx-problema'))} onFim={() => setTela('espera')} />;
@@ -490,11 +502,12 @@ function FimSheet({ onFinish, onBack }: { onFinish: () => void; onBack: () => vo
   );
 }
 
-function Perguntas({ onBack, onDone }: { onBack: () => void; onDone: () => void }) {
+function Perguntas({ grupo, onBack, onDone }: { grupo: Grupo; onBack: () => void; onDone: () => void }) {
   const [r, setR] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState('');
-  const completo = ['novo', 'faz', 'passo'].every((k) => r[k]);
+  const completo = PERGUNTAS.every((q) => r[q.id]);
+  const emails = caixa(grupo).map((e) => ({ id: e.id, texto: e.assunto, de: e.de }));
 
   async function enviar() {
     if (!completo || busy) return;
@@ -511,20 +524,22 @@ function Perguntas({ onBack, onDone }: { onBack: () => void; onDone: () => void 
       <button onClick={onBack} className="text-[15px] font-medium text-[#2F5BEA]">
         Voltar para a caixa de entrada
       </button>
-      <h1 className="mt-4 text-[1.6rem] font-semibold leading-snug">Antes de ir, três perguntas rápidas</h1>
-      {(Object.keys(PERGUNTAS) as (keyof typeof PERGUNTAS)[]).map((k, i) => (
-        <section key={k} className="mt-6">
+      <h1 className="mt-4 text-[1.6rem] font-semibold leading-snug">Antes de ir, cinco perguntas rápidas</h1>
+      <p className="mt-1 text-[15px] text-[#6B7280]">Responda como a pessoa da Farmalume. É anônimo e não existe resposta certa.</p>
+      {PERGUNTAS.map((q, i) => (
+        <section key={q.id} className="mt-7">
           <p className="text-lg font-semibold leading-snug">
-            {i + 1}. {PERGUNTAS[k].texto}
+            {i + 1}. {q.texto}
           </p>
           <div className="mt-3 grid gap-2">
-            {PERGUNTAS[k].opcoes.map((o) => (
+            {(q.opcoes === 'emails' ? emails : q.opcoes.map((o) => ({ ...o, de: '' }))).map((o) => (
               <button
                 key={o.id}
-                onClick={() => setR({ ...r, [k]: o.id })}
-                className={`rounded-xl border px-4 py-3.5 text-left text-[16px] transition ${r[k] === o.id ? 'border-[#000050] bg-[#000050] font-medium text-white' : 'border-[#D1D5DB] bg-white'}`}
+                onClick={() => setR({ ...r, [q.id]: o.id })}
+                className={`rounded-xl border px-4 py-3 text-left text-[16px] leading-snug transition ${r[q.id] === o.id ? 'border-[#000050] bg-[#000050] text-white' : 'border-[#D1D5DB] bg-white'}`}
               >
-                {o.texto}
+                {o.de && <span className={`block text-[13px] ${r[q.id] === o.id ? 'text-white/70' : 'text-[#6B7280]'}`}>{o.de}</span>}
+                <span className="font-medium">{o.texto}</span>
               </button>
             ))}
           </div>

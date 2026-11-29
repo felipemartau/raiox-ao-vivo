@@ -126,16 +126,18 @@ describe('rotas HTTP', () => {
     expect([r1.grupo, r2.grupo]).toEqual(['A', 'B']);
     await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'abriu' });
     await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'valor' });
+    await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'clique' });
     await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'passo' });
-    expect((await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'respostas', novo: 'sim', faz: 'cruza', passo: 'agora' })).status).toBe(200);
-    expect((await post('/api/teste', { token: 'tokenHTTPA1', etapa: 'respostas', novo: 'sim' })).status).toBe(400);
+    await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'tempo', ms: 42_000 });
+    expect((await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'respostas', ...{ atencao: 'wpp', primeiro: 'ceo', tempo30: 'wpp', proximo: 'sim', valor: 'bastante' } })).status).toBe(200);
+    expect((await post('/api/teste', { token: 'tokenHTTPA1', etapa: 'respostas', atencao: 'wpp' })).status).toBe(400);
     expect((await post(`/api/teste/fase?k=${ADMIN}`, { fase: 'fechado' })).status).toBe(200);
     expect((await post('/api/teste', { token: 'tokenHTTPA1', etapa: 'abriu' })).status).toBe(409);
     const eu = await (await fetch(base + '/api/teste/eu?token=tokenHTTPA1')).json();
     expect(eu).toEqual({ fase: 'fechado', grupo: 'A' });
     const v = await (await fetch(base + '/api/teste')).json();
     expect(v.participantes).toBe(2);
-    expect(v.B).toMatchObject({ n: 1, abriram: 1, valor: 1, passo: 1, terminaram: 1, novo: 1, acertou: 1, agora: 1 });
+    expect(v.B).toMatchObject({ n: 1, abriram: 1, clicaram: 1, valor: 1, passo: 1, terminaram: 1, atencao: 1, primeiro: 0, tempo30: 1, proximo: 1, viuValor: 1, segundosLendo: 42 });
     expect(v.A).toMatchObject({ n: 1, abriram: 0, valor: 0, terminaram: 0 });
   });
 
@@ -169,7 +171,7 @@ describe('teste A/B: regras', () => {
     zerarTeste();
     expect(registrar('x', 'entrou')).toMatchObject({ ok: false, code: 'token' });
     expect(registrar('tokenRESP01', 'voar')).toMatchObject({ ok: false, code: 'etapa' });
-    expect(registrar('tokenRESP01', 'respostas', { novo: 'sim', faz: 'cruza', passo: 'talvez' })).toMatchObject({ ok: false, code: 'respostas' });
+    expect(registrar('tokenRESP01', 'respostas', { atencao: 'wpp', primeiro: 'wpp', tempo30: 'wpp', proximo: 'sim', valor: 'talvez' })).toMatchObject({ ok: false, code: 'respostas' });
     setFase('revelado');
     expect(registrar('tokenRESP02', 'entrou')).toMatchObject({ ok: false, code: 'fechado' });
     zerarTeste();
