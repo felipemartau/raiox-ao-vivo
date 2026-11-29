@@ -83,35 +83,47 @@ export async function listMissions(): Promise<{ id: string; kind: 'nuvem' | 'vot
   }
 }
 
-// ------------------------------------------------------------------ funil
+// ------------------------------------------------------------------ teste
 
-export type FunilView = {
-  abriram: number;
-  empresa: number;
-  laudo: number;
-  responderam: number;
-  respostas: Record<string, number>;
-  empresas: Record<string, number>;
-  problemas: Record<string, number>;
-};
+import type { Fase, Grupo, TesteView } from '../../../shared/teste.ts';
+export type { TesteView };
 
-/** Manda uma etapa do funil. Tenta de novo algumas vezes se a rede falhar; nunca lança. */
-export async function sendFunil(body: Record<string, unknown>, tries = 4): Promise<boolean> {
+/** Manda uma etapa do teste. Tenta de novo se a rede falhar; nunca lança. */
+export async function sendTeste(body: Record<string, unknown>, tries = 4): Promise<{ ok: boolean; grupo?: Grupo; code?: string; error?: string }> {
   const payload = JSON.stringify({ token: deviceToken(), ...body });
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch('/api/funil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
-      if (res.ok) return true;
-      if (res.status >= 400 && res.status < 500) return false;
+      const res = await fetch('/api/teste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
+      const j = await json<{ ok: boolean; grupo?: Grupo; code?: string }>(res);
+      if (res.ok || (res.status >= 400 && res.status < 500)) return j;
     } catch {
       /* sem rede: tenta de novo */
     }
-    await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+    await new Promise((r) => setTimeout(r, 700 * (i + 1)));
   }
-  return false;
+  return { ok: false, error: 'Sem conexão.', code: 'rede' };
 }
 
-export async function adminFunil() {
-  const res = await fetch(`/api/funil/limpar?k=${encodeURIComponent(getAdminKey())}`, { method: 'POST' });
+export async function fetchEu(): Promise<{ fase: Fase; grupo: Grupo | null } | null> {
+  try {
+    const r = await fetch(`/api/teste/eu?token=${deviceToken()}`, { cache: 'no-store' });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function adminTeste(action: 'fase' | 'zerar', fase?: Fase) {
+  const res = await fetch(`/api/teste/${action}?k=${encodeURIComponent(getAdminKey())}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fase }),
+  });
   return { status: res.status, ...(await json<{ ok: boolean; error?: string }>(res)) };
 }
+
+/** Pequeno estado local do aparelho, para sobreviver a um recarregar da página. */
+export const local = {
+  get: (k: string) => store(`raiox:${k}`),
+  set: (k: string, v: string | null) => store(`raiox:${k}`, v),
+};

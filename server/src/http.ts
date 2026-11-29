@@ -1,4 +1,4 @@
-// Monta o app: funil do Raio-X ao vivo (Socket.IO), apresentação (DECK_PATH) e modo Missão.
+// Monta o app: teste A/B ao vivo (Socket.IO), apresentação (DECK_PATH) e modo Missão.
 // Separado de index.ts para os testes subirem o servidor numa porta livre.
 import compression from 'compression';
 import express, { type Request, type Response } from 'express';
@@ -8,14 +8,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from 'socket.io';
 import { clearMission, getDef, hideWord, mineOf, missionList, submitText, submitVote, viewOf } from './missions.ts';
-import { limparFunil, registrar, viewFunil } from './funil.ts';
+import QRCode from 'qrcode';
+import { faseAtual, grupoDe, registrar, setFase, viewTeste, zerarTeste } from './teste.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export type AppOptions = {
   /** Caminho difícil de adivinhar onde a apresentação é servida (ex.: /aula-k7x2). */
   deckPath: string;
-  /** Chave do apresentador: zera o funil e zera/oculta missões. Vazia = sem proteção (só em dev). */
+  /** Chave do apresentador: fecha, revela e zera o teste; zera/oculta missões. Vazia = sem proteção (só em dev). */
   adminKey: string;
   deckFile?: string;
   webDist?: string;
@@ -30,7 +31,7 @@ export function optionsFromEnv(env = process.env): AppOptions {
   }
   if (!deckPath.startsWith('/')) deckPath = `/${deckPath}`;
   const adminKey = (env.ADMIN_KEY ?? '').trim();
-  if (!adminKey) console.warn('[aviso] ADMIN_KEY não definido: qualquer pessoa pode zerar o funil e as missões.');
+  if (!adminKey) console.warn('[aviso] ADMIN_KEY não definido: qualquer pessoa pode fechar o teste e zerar as missões.');
   return { deckPath: deckPath.replace(/\/+$/, ''), adminKey };
 }
 
@@ -41,6 +42,7 @@ export function buildServer(opts: AppOptions): { app: express.Express; httpServe
 
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', true); // no Render, o https chega por um proxy
   app.use(compression()); // gzip/brotli: o deck tem ~3,7 MB
   const httpServer = createServer(app);
   const io = new Server(httpServer, {
@@ -64,21 +66,21 @@ export function buildServer(opts: AppOptions): { app: express.Express; httpServe
       }, 250),
     );
   }
-  // ----------------------------------------------------------------- funil
-  let funilPending: NodeJS.Timeout | null = null;
-  /** Avisa as telas do funil, no máximo 5 vezes por segundo. */
-  function notifyFunil() {
-    if (funilPending) return;
-    funilPending = setTimeout(() => {
-      funilPending = null;
-      io.to('funil').emit('funil:state', viewFunil());
+  // ----------------------------------------------------------------- teste
+  let testePending: NodeJS.Timeout | null = null;
+  /** Avisa as telas do teste, no máximo 5 vezes por segundo. */
+  function notifyTeste() {
+    if (testePending) return;
+    testePending = setTimeout(() => {
+      testePending = null;
+      io.to('teste').emit('teste:state', viewTeste());
     }, 200);
   }
 
   io.on('connection', (socket) => {
-    socket.on('funil:watch', (_payload: unknown, ack: unknown) => {
-      socket.join('funil');
-      if (typeof ack === 'function') ack({ ok: true, view: viewFunil() });
+    socket.on('teste:watch', (_payload: unknown, ack: unknown) => {
+      socket.join('teste');
+      if (typeof ack === 'function') ack({ ok: true, view: viewTeste() });
     });
     socket.on('missao:watch', (payload: { id?: unknown } | undefined, ack: unknown) => {
       const id = String(payload?.id ?? '');
@@ -137,22 +139,32 @@ export function buildServer(opts: AppOptions): { app: express.Express; httpServe
     res.json({ ok: true });
   });
 
-  // ---------------------------------------------------------------- funil
-  /** O deck lê daqui (polling) e o celular manda cada etapa para cá. */
-  api.get('/funil', (_req, res) => res.json(viewFunil()));
+  // ---------------------------------------------------------------- teste
+  /** Números do teste. O deck lê daqui (polling) e o telão recebe pelo Socket.IO. */
+  api.get('/teste', (_req, res) => res.json(viewTeste()));
 
-  api.post('/funil', (req: Request, res: Response) => {
+  /** O celular pergunta a fase (e o próprio grupo) a cada poucos segundos. */
+  api.get('/teste/eu', (req, res) => res.json({ fase: faseAtual(), grupo: grupoDe(req.query.token) }));
+
+  api.post('/teste', (req: Request, res: Response) => {
     const b = req.body ?? {};
     const result = registrar(b.token, b.etapa, b);
-    if (!result.ok) return res.status(result.code === 'limite' || result.code === 'cheio' ? 429 : 400).json(result);
-    notifyFunil();
+    if (!result.ok) return res.status(result.code === 'limite' || result.code === 'cheio' ? 429 : result.code === 'fechado' ? 409 : 400).json(result);
+    notifyTeste();
     res.json(result);
   });
 
-  api.post('/funil/limpar', (req, res) => {
+  api.post('/teste/fase', (req, res) => {
     if (!requireAdmin(req, res)) return;
-    limparFunil();
-    notifyFunil();
+    if (!setFase(req.body?.fase)) return res.status(400).json({ ok: false, error: 'Fase inválida.' });
+    notifyTeste();
+    res.json({ ok: true, fase: faseAtual() });
+  });
+
+  api.post('/teste/zerar', (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    zerarTeste();
+    notifyTeste();
     res.json({ ok: true });
   });
 
@@ -160,6 +172,13 @@ export function buildServer(opts: AppOptions): { app: express.Express; httpServe
   api.get('/admin', (req, res) => res.json({ required: !!opts.adminKey, valid: isAdmin(req.query.k) }));
 
   app.use('/api', api);
+
+  /** QR code do endereço deste servidor, para o deck (funciona em qualquer domínio). */
+  app.get('/qr.svg', async (req, res) => {
+    const url = `${req.protocol}://${req.get('host')}/`;
+    const svg = await QRCode.toString(url, { type: 'svg', margin: 0, color: { dark: '#000050', light: '#ffffff' } });
+    res.set({ 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-cache', 'Access-Control-Allow-Origin': '*' }).send(svg);
+  });
 
   app.get('/healthz', (_req, res) => {
     res.json({ ok: true, sockets: io.engine.clientsCount });
@@ -175,7 +194,7 @@ export function buildServer(opts: AppOptions): { app: express.Express; httpServe
   // --------------------------------------------------------------- front
   if (existsSync(webDist)) {
     app.use(express.static(webDist, { index: false, maxAge: '1h' }));
-    // SPA: /, /telao, /admin, /m/1 e /m/1/tela devolvem o mesmo index.html.
+    // SPA: /, /raiox, /telao, /admin, /m/1 e /m/1/tela devolvem o mesmo index.html.
     app.get('*', (_req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(webDist, 'index.html')));
   } else {
     app.get('/', (_req, res) =>

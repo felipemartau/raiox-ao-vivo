@@ -1,7 +1,7 @@
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildServer } from '../src/http.ts';
-import { limparFunil, registrar, viewFunil } from '../src/funil.ts';
+import { registrar, setFase, viewTeste, zerarTeste } from '../src/teste.ts';
 import { clearMission, normKey, submitText, viewOf } from '../src/missions.ts';
 
 const ADMIN = 'chave-de-teste';
@@ -111,53 +111,66 @@ describe('rotas HTTP', () => {
     expect(html).toContain('<section class="slide');
   });
 
-  it('sem a chave, ninguém zera o funil', async () => {
+  it('sem a chave, ninguém fecha nem zera o teste', async () => {
     const admin = await (await fetch(base + '/api/admin?k=errada')).json();
     expect(admin).toEqual({ required: true, valid: false });
-    expect((await post('/api/funil/limpar?k=errada', {})).status).toBe(403);
-    expect((await post(`/api/funil/limpar?k=${ADMIN}`, {})).status).toBe(200);
+    expect((await post('/api/teste/fase?k=errada', { fase: 'fechado' })).status).toBe(403);
+    expect((await post('/api/teste/zerar?k=errada', {})).status).toBe(403);
+    expect((await post(`/api/teste/zerar?k=${ADMIN}`, {})).status).toBe(200);
   });
 
-  it('POST /api/funil registra as etapas e GET devolve o funil', async () => {
-    limparFunil();
-    expect((await post('/api/funil', { token: 'tokenFUN001', etapa: 'aberto' })).status).toBe(200);
-    expect((await post('/api/funil', { token: 'tokenFUN001', etapa: 'laudo', empresa: 'vellora', problema: 'retail' })).status).toBe(200);
-    expect((await post('/api/funil', { token: 'tokenFUN001', etapa: 'resposta', resposta: 'sim' })).status).toBe(200);
-    expect((await post('/api/funil', { token: 'tokenFUN002', etapa: 'empresa', empresa: 'inventada' })).status).toBe(400);
-    const r = await fetch(base + '/api/funil');
-    expect(r.headers.get('access-control-allow-origin')).toBe('*');
-    const v = await r.json();
-    expect(v).toMatchObject({ abriram: 1, empresa: 1, laudo: 1, responderam: 1 });
-    expect(v.respostas.sim).toBe(1);
-    expect(v.empresas.vellora).toBe(1);
+  it('POST /api/teste registra as etapas, e fechar o teste bloqueia novas respostas', async () => {
+    zerarTeste();
+    const r1 = await (await post('/api/teste', { token: 'tokenHTTPA1', etapa: 'entrou' })).json();
+    const r2 = await (await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'entrou' })).json();
+    expect([r1.grupo, r2.grupo]).toEqual(['A', 'B']);
+    await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'abriu' });
+    await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'valor' });
+    expect((await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'respostas', novo: 'sim', faz: 'cruza', passo: 'agora' })).status).toBe(200);
+    expect((await post('/api/teste', { token: 'tokenHTTPA1', etapa: 'respostas', novo: 'sim' })).status).toBe(400);
+    expect((await post(`/api/teste/fase?k=${ADMIN}`, { fase: 'fechado' })).status).toBe(200);
+    expect((await post('/api/teste', { token: 'tokenHTTPA1', etapa: 'abriu' })).status).toBe(409);
+    const eu = await (await fetch(base + '/api/teste/eu?token=tokenHTTPA1')).json();
+    expect(eu).toEqual({ fase: 'fechado', grupo: 'A' });
+    const v = await (await fetch(base + '/api/teste')).json();
+    expect(v.participantes).toBe(2);
+    expect(v.B).toMatchObject({ n: 1, abriram: 1, valor: 1, terminaram: 1, novo: 1, acertou: 1, agora: 1 });
+    expect(v.A).toMatchObject({ n: 1, abriram: 0, valor: 0, terminaram: 0 });
+  });
+
+  it('GET /qr.svg devolve o QR do endereço do servidor', async () => {
+    const r = await fetch(base + '/qr.svg');
+    expect(r.headers.get('content-type')).toContain('image/svg+xml');
+    expect(await r.text()).toContain('<svg');
   });
 });
 
-describe('funil: regras', () => {
-  it('cada aparelho conta uma vez por etapa, e etapas posteriores implicam as anteriores', () => {
-    limparFunil();
-    registrar('tokenAAAAAA', 'aberto');
-    registrar('tokenAAAAAA', 'aberto');
-    registrar('tokenBBBBBB', 'laudo', { empresa: 'calvenz', problema: 'verba' });
-    expect(viewFunil()).toMatchObject({ abriram: 2, empresa: 1, laudo: 1, responderam: 0 });
+describe('teste A/B: regras', () => {
+  it('alterna A e B, e o mesmo aparelho fica sempre no mesmo grupo', () => {
+    zerarTeste();
+    const gs = ['t0000001', 't0000002', 't0000003', 't0000004'].map((t) => registrar(t, 'entrou'));
+    expect(gs.map((g) => g.ok && g.grupo)).toEqual(['A', 'B', 'A', 'B']);
+    expect(registrar('t0000001', 'abriu')).toMatchObject({ ok: true, grupo: 'A' });
+    expect(viewTeste()).toMatchObject({ participantes: 4, A: { n: 2 }, B: { n: 2 } });
   });
 
-  it('só responde quem viu o laudo, e vale a última resposta', () => {
-    limparFunil();
-    expect(registrar('tokenCCCCCC', 'resposta', { resposta: 'sim' })).toMatchObject({ ok: false, code: 'ordem' });
-    registrar('tokenCCCCCC', 'laudo', { empresa: 'nutrivia', problema: 'balcao' });
-    registrar('tokenCCCCCC', 'resposta', { resposta: 'nao' });
-    registrar('tokenCCCCCC', 'resposta', { resposta: 'talvez' });
-    const v = viewFunil();
-    expect(v.responderam).toBe(1);
-    expect(v.respostas).toEqual({ sim: 0, talvez: 1, nao: 0 });
+  it('mede o tempo do e-mail aberto até o valor (mediana, em segundos)', () => {
+    zerarTeste();
+    registrar('tokenTEMPO1', 'entrou', {}, 0);
+    registrar('tokenTEMPO2', 'entrou', {}, 0); // B
+    registrar('tokenTEMPO2', 'abriu', {}, 10_000);
+    registrar('tokenTEMPO2', 'valor', {}, 58_000);
+    expect(viewTeste().B.segundosAteValor).toBe(48);
+    expect(viewTeste().A.segundosAteValor).toBeNull();
   });
 
-  it('valida token, etapa e limite de envios', () => {
-    limparFunil();
-    expect(registrar('x', 'aberto')).toMatchObject({ ok: false, code: 'token' });
-    expect(registrar('tokenDDDDDD', 'voar')).toMatchObject({ ok: false, code: 'etapa' });
-    for (let i = 0; i < 60; i++) registrar('tokenEEEEEE', 'aberto');
-    expect(registrar('tokenEEEEEE', 'aberto')).toMatchObject({ ok: false, code: 'limite' });
+  it('só aceita respostas válidas e só na fase aberta', () => {
+    zerarTeste();
+    expect(registrar('x', 'entrou')).toMatchObject({ ok: false, code: 'token' });
+    expect(registrar('tokenRESP01', 'voar')).toMatchObject({ ok: false, code: 'etapa' });
+    expect(registrar('tokenRESP01', 'respostas', { novo: 'sim', faz: 'cruza', passo: 'talvez' })).toMatchObject({ ok: false, code: 'respostas' });
+    setFase('revelado');
+    expect(registrar('tokenRESP02', 'entrou')).toMatchObject({ ok: false, code: 'fechado' });
+    zerarTeste();
   });
 });

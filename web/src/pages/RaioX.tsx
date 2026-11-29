@@ -1,20 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { EMPRESAS, LAUDOS, PROBLEMAS, RESPOSTAS, type Empresa, type Problema, type RespostaId } from '../../../shared/raiox.ts';
-import { sendFunil } from '../lib/api.ts';
 
 type Passo = 'empresa' | 'problema' | 'scan' | 'laudo' | 'fim';
 
-/** Celular de quem assiste: escolhe a empresa, o problema e recebe o laudo. Rota "/". */
+/** Raio-X livre (/raiox): escolhe a empresa, o problema e recebe o laudo. Não entra no teste. */
 export default function RaioX() {
   const [passo, setPasso] = useState<Passo>('empresa');
   const [empresa, setEmpresa] = useState<Empresa | null>(null);
   const [problema, setProblema] = useState<Problema | null>(null);
   const [resposta, setResposta] = useState<RespostaId | null>(null);
   const topo = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    void sendFunil({ etapa: 'aberto' });
-  }, []);
 
   useEffect(() => {
     topo.current?.scrollIntoView({ block: 'start' });
@@ -25,7 +20,6 @@ export default function RaioX() {
     navigator.vibrate?.(12);
     setEmpresa(e);
     setPasso('problema');
-    void sendFunil({ etapa: 'empresa', empresa: e.id });
   }
 
   function escolherProblema(p: Problema) {
@@ -36,14 +30,12 @@ export default function RaioX() {
 
   function laudoPronto() {
     setPasso('laudo');
-    if (empresa && problema) void sendFunil({ etapa: 'laudo', empresa: empresa.id, problema: problema.id });
   }
 
   function responder(r: RespostaId) {
     navigator.vibrate?.(20);
     setResposta(r);
     setPasso('fim');
-    void sendFunil({ etapa: 'resposta', resposta: r });
   }
 
   function recomecar() {
@@ -108,7 +100,7 @@ function EscolhaEmpresa({ onPick }: { onPick: (e: Empresa) => void }) {
   );
 }
 
-function EscolhaProblema({ empresa, onPick, onBack }: { empresa: Empresa; onPick: (p: Problema) => void; onBack: () => void }) {
+export function EscolhaProblema({ empresa, onPick, onBack }: { empresa: Empresa; onPick: (p: Problema) => void; onBack: () => void }) {
   return (
     <section className="animate-rise mt-8">
       <button onClick={onBack} className="text-sm text-white/55">
@@ -127,7 +119,7 @@ function EscolhaProblema({ empresa, onPick, onBack }: { empresa: Empresa; onPick
   );
 }
 
-function Varredura({ empresa, onDone }: { empresa: Empresa; onDone: () => void }) {
+export function Varredura({ empresa, onDone }: { empresa: Empresa; onDone: () => void }) {
   const [n, setN] = useState(0);
   const done = useRef(onDone);
   done.current = onDone;
@@ -194,7 +186,7 @@ function Nota({ valor }: { valor: number }) {
   );
 }
 
-function LaudoView({ empresa, problema, onAnswer }: { empresa: Empresa; problema: Problema; onAnswer: (r: RespostaId) => void }) {
+export function LaudoView({ empresa, problema, onAnswer, rodape }: { empresa: Empresa; problema: Problema; onAnswer?: (r: RespostaId) => void; rodape?: React.ReactNode }) {
   const l = LAUDOS[empresa.id][problema.id];
   return (
     <section className="mt-8">
@@ -230,7 +222,8 @@ function LaudoView({ empresa, problema, onAnswer }: { empresa: Empresa; problema
         Fontes cruzadas: {empresa.fontes.join(', ')}. Com o Data Sync, essa leitura chega toda semana, no mesmo painel.
       </p>
 
-      <div className="animate-rise mt-8 rounded-3xl bg-ink-2 p-5 ring-1 ring-lime/50" style={{ animationDelay: '700ms' }}>
+      {rodape}
+      {onAnswer && <div className="animate-rise mt-8 rounded-3xl bg-ink-2 p-5 ring-1 ring-lime/50" style={{ animationDelay: '700ms' }}>
         <p className="font-display text-[1.45rem] font-semibold leading-snug">Com esse laudo, você levaria o Data Sync para a {empresa.nome}?</p>
         <div className="mt-4 grid gap-2.5">
           {RESPOSTAS.map((r, i) => (
@@ -243,22 +236,20 @@ function LaudoView({ empresa, problema, onAnswer }: { empresa: Empresa; problema
             </button>
           ))}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }
 
 function Fim({ empresa, resposta, onAgain }: { empresa: Empresa; resposta: RespostaId | null; onAgain: () => void }) {
-  const titulo = resposta === 'sim' ? 'Anotado. Olhe para o telão.' : resposta === 'talvez' ? 'Faz sentido. Olhe para o telão.' : 'Tudo bem. Olhe para o telão.';
+  const titulo = resposta === 'sim' ? 'Anotado.' : resposta === 'talvez' ? 'Faz sentido.' : 'Tudo bem.';
   return (
     <section className="animate-rise mt-10">
       <div className="grid h-16 w-16 place-items-center rounded-full bg-lime font-display text-3xl font-bold text-ink-2">✓</div>
       <h1 className="mt-6 font-display text-[2.1rem] font-semibold leading-[1.1]">{titulo}</h1>
       <p className="mt-4 text-lg leading-relaxed text-white/80">
-        Você acabou de fazer o caminho do cliente. O Raio-X chamou a sua atenção sem nenhuma conversa comercial, e o laudo da {empresa.nome} mostrou o valor do Data Sync antes do
-        contrato.
+        O laudo da {empresa.nome} mostrou o valor do Data Sync antes de qualquer contrato. É assim que o Raio-X leva o cliente até o AHA.
       </p>
-      <p className="mt-3 text-lg leading-relaxed text-white/80">A sua resposta já está no funil ao vivo da apresentação.</p>
       <button onClick={onAgain} className="mt-8 w-full rounded-2xl bg-white/10 py-4 font-display text-lg font-semibold active:scale-[0.98]">
         Fazer o Raio-X de outra empresa
       </button>

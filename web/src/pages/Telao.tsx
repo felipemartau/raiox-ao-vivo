@@ -1,108 +1,98 @@
 import { motion } from 'motion/react';
-import { QRCodeSVG } from 'qrcode.react';
 import { useEffect, useState } from 'react';
-import { EMPRESAS, RESPOSTAS } from '../../../shared/raiox.ts';
-import type { FunilView } from '../lib/api.ts';
+import { DIAS_ATE_REUNIAO, type GrupoView, type TesteView } from '../../../shared/teste.ts';
 import { emitAck, onEveryConnect, socket, useConnected } from '../lib/socket.ts';
 
-const VAZIO: FunilView = { abriram: 0, empresa: 0, laudo: 0, responderam: 0, respostas: {}, empresas: {}, problemas: {} };
+const G0: GrupoView = { n: 0, abriram: 0, valor: 0, terminaram: 0, novo: 0, acertou: 0, agora: 0, depois: 0, ignorar: 0, segundosAteValor: null };
+const VAZIO: TesteView = { fase: 'aberto', participantes: 0, A: G0, B: G0 };
 
-export function useFunil(): FunilView {
-  const [v, setV] = useState<FunilView>(VAZIO);
+export function useTeste(): TesteView {
+  const [v, setV] = useState<TesteView>(VAZIO);
   useEffect(() => {
-    const on = (view: FunilView) => setV(view);
-    socket.on('funil:state', on);
+    const on = (view: TesteView) => setV(view);
+    socket.on('teste:state', on);
     const off = onEveryConnect(async () => {
-      const r = await emitAck<{ view: FunilView }>('funil:watch', {});
+      const r = await emitAck<{ view: TesteView }>('teste:watch', {});
       if (r.ok) setV(r.view);
     });
     return () => {
-      socket.off('funil:state', on);
+      socket.off('teste:state', on);
       off();
     };
   }, []);
   return v;
 }
 
-/** Telão do funil ao vivo (/telao). O deck tem o seu próprio slide; esta tela é a reserva. */
+const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
+
+export function metricas(v: TesteView) {
+  return [
+    { nome: 'Abriram o e-mail da WPP', a: pct(v.A.abriram, v.A.n), b: pct(v.B.abriram, v.B.n) },
+    { nome: 'Viram valor (A marcou reunião, B viu o laudo)', a: pct(v.A.valor, v.A.n), b: pct(v.B.valor, v.B.n) },
+    { nome: 'Dizem que o e-mail mostrou algo novo', a: pct(v.A.novo, v.A.n), b: pct(v.B.novo, v.B.n) },
+    { nome: 'Sabem o que o Data Sync faz', a: pct(v.A.acertou, v.A.n), b: pct(v.B.acertou, v.B.n) },
+    { nome: 'Querem falar com a WPP esta semana', a: pct(v.A.agora, v.A.n), b: pct(v.B.agora, v.B.n) },
+  ];
+}
+
+export const tempoB = (v: TesteView) => (v.B.segundosAteValor == null ? 'sem dado' : `${v.B.segundosAteValor} s`);
+export const tempoA = `${DIAS_ATE_REUNIAO} dias`;
+
+/** Telão de reserva do teste (/telao). O deck tem os seus próprios slides. */
 export default function Telao() {
-  const f = useFunil();
+  const v = useTeste();
   const connected = useConnected();
   const url = window.location.origin;
-  const sim = f.respostas.sim ?? 0;
-  const etapas = [
-    { nome: 'Abriram o Raio-X', n: f.abriram, etapa: 'Aquisição' },
-    { nome: 'Escolheram uma empresa', n: f.empresa, etapa: 'Aquisição' },
-    { nome: 'Receberam o laudo', n: f.laudo, etapa: 'Ativação, o AHA' },
-    { nome: 'Querem conversar', n: sim, etapa: 'Intenção de compra' },
-  ];
-  const base = Math.max(1, f.abriram);
-  const topEmpresas = EMPRESAS.map((e) => ({ nome: e.nome, n: f.empresas[e.id] ?? 0 })).sort((a, b) => b.n - a.n);
+
+  if (v.fase !== 'revelado')
+    return (
+      <main className="glow-bg flex h-full items-center gap-[5vw] p-[5vw]">
+        <div className="rounded-[2vw] bg-white p-[1.4vw]">
+          <img src="/qr.svg" alt="" style={{ width: '24vw', height: '24vw' }} />
+        </div>
+        <div>
+          <p className="text-[1.6vw] text-cyan">{v.fase === 'aberto' ? 'Aponte a câmera' : 'Encerrado'}</p>
+          <p className="font-display text-[2vw] font-semibold">{url.replace(/^https?:\/\//, '')}</p>
+          <p className="mt-[3vw] font-display text-[9vw] font-semibold leading-none tnum">{v.participantes}</p>
+          <p className="text-[2vw] text-white/70">decisores participando {!connected && <span className="text-alert">(reconectando)</span>}</p>
+        </div>
+      </main>
+    );
 
   return (
-    <main className="glow-bg flex h-full gap-[3vw] p-[3.2vw]">
-      <section className="flex min-w-0 flex-1 flex-col">
-        <p className="text-[1.25vw] text-cyan">Ao vivo {!connected && <span className="ml-3 text-alert">reconectando</span>}</p>
-        <h1 className="font-display text-[3.6vw] font-semibold leading-tight">O funil desta sala</h1>
-        <div className="mt-[2.4vw] flex flex-1 flex-col justify-center gap-[1.6vw]">
-          {etapas.map((e, i) => {
-            const pct = Math.round((e.n / base) * 100);
-            return (
-              <div key={e.nome}>
-                <div className="flex items-baseline justify-between text-[1.5vw]">
-                  <span className="font-medium">{e.nome}</span>
-                  <span className="text-white/50">{e.etapa}</span>
-                </div>
-                <div className="mt-[0.5vw] flex items-center gap-[1.2vw]">
-                  <span className="h-[3.4vw] flex-1 overflow-hidden rounded-[1vw] bg-white/[0.07]">
-                    <motion.i
-                      className={`block h-full rounded-[1vw] ${i === etapas.length - 1 ? 'bg-lime' : 'bg-[#3D3DE0]'}`}
-                      initial={{ width: 0 }}
-                      animate={{ width: `${f.abriram ? Math.max(pct, e.n ? 4 : 0) : 0}%` }}
-                      transition={{ type: 'spring', stiffness: 120, damping: 22 }}
-                    />
+    <main className="glow-bg flex h-full flex-col p-[3.2vw]">
+      <h1 className="font-display text-[3.4vw] font-semibold leading-tight">Metade da sala recebeu outro e-mail</h1>
+      <div className="mt-[1vw] flex gap-[2vw] text-[1.4vw]">
+        <span>
+          <i className="mr-2 inline-block h-[1vw] w-[1vw] rounded-full bg-[#6E7099]" />A, convite para reunião ({v.A.n})
+        </span>
+        <span>
+          <i className="mr-2 inline-block h-[1vw] w-[1vw] rounded-full bg-lime" />B, Raio-X ({v.B.n})
+        </span>
+      </div>
+      <div className="mt-[2vw] flex flex-1 flex-col justify-center gap-[1.6vw]">
+        {metricas(v).map((m) => (
+          <div key={m.nome} className="grid grid-cols-[30%_1fr] items-center gap-[2vw]">
+            <span className="text-[1.5vw] leading-tight">{m.nome}</span>
+            <div className="grid gap-[0.5vw]">
+              {(['a', 'b'] as const).map((k) => (
+                <div key={k} className="flex items-center gap-[1vw]">
+                  <span className="h-[1.8vw] flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+                    <motion.i className={`block h-full rounded-full ${k === 'a' ? 'bg-[#6E7099]' : 'bg-lime'}`} initial={{ width: 0 }} animate={{ width: `${m[k]}%` }} transition={{ type: 'spring', stiffness: 90, damping: 20 }} />
                   </span>
-                  <span className="w-[6vw] text-right font-display text-[3vw] font-semibold tnum leading-none">{e.n}</span>
+                  <span className="w-[5vw] text-right font-display text-[1.8vw] font-semibold tnum">{m[k]}%</span>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <aside className="flex w-[27vw] flex-none flex-col gap-[1.6vw]">
-        <div className="flex items-center gap-[1.2vw] rounded-[1.6vw] bg-white/[0.06] p-[1.4vw] ring-1 ring-white/10">
-          <div className="rounded-[0.8vw] bg-white p-[0.6vw]">
-            <QRCodeSVG value={url} size={Math.round(window.innerWidth * 0.085)} marginSize={0} />
+              ))}
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-[1.2vw] text-white/60">Aponte a câmera</p>
-            <p className="break-all font-display text-[1.35vw] font-semibold">{url.replace(/^https?:\/\//, '')}</p>
-          </div>
+        ))}
+        <div className="grid grid-cols-[30%_1fr] items-center gap-[2vw]">
+          <span className="text-[1.5vw] leading-tight">Tempo até ver valor</span>
+          <span className="font-display text-[2.4vw] font-semibold">
+            <span className="text-white/60">{tempoA}</span> <span className="mx-[1vw] text-white/40">contra</span> <span className="text-lime">{tempoB(v)}</span>
+          </span>
         </div>
-        <div className="rounded-[1.6vw] bg-white/[0.06] p-[1.4vw] ring-1 ring-white/10">
-          <p className="text-[1.2vw] text-white/60">Levariam o Data Sync?</p>
-          <div className="mt-[0.8vw] grid gap-[0.6vw]">
-            {RESPOSTAS.map((r) => (
-              <div key={r.id} className="flex items-baseline justify-between text-[1.3vw]">
-                <span>{r.texto}</span>
-                <span className="font-display text-[1.9vw] font-semibold tnum">{f.respostas[r.id] ?? 0}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="rounded-[1.6vw] bg-white/[0.06] p-[1.4vw] ring-1 ring-white/10">
-          <p className="text-[1.2vw] text-white/60">Empresas escolhidas</p>
-          <div className="mt-[0.8vw] grid gap-[0.5vw]">
-            {topEmpresas.map((e) => (
-              <div key={e.nome} className="flex items-baseline justify-between text-[1.3vw]">
-                <span>{e.nome}</span>
-                <span className="font-display text-[1.6vw] font-semibold tnum">{e.n}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </aside>
+      </div>
     </main>
   );
 }
