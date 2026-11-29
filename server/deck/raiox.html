@@ -1047,7 +1047,8 @@ function settle(){running.forEach(a=>{try{a.finish()}catch(e){}});running=[];if(
 function cleanup(from,to){if(from){from.classList.remove('on');from.getAnimations().forEach(a=>a.cancel());from.style.cssText='';from.querySelectorAll('[data-share]').forEach(e=>{e.getAnimations().forEach(a=>a.cancel());e.style.opacity='';e.style.transformOrigin=''})}
   to.getAnimations().forEach(a=>a.cancel());to.style.cssText='';to.querySelectorAll('[data-share]').forEach(e=>{e.getAnimations().forEach(a=>a.cancel());e.style.opacity=''});beam.style.opacity=0}
 function rectIn(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:(r.left-s.left)/scale,y:(r.top-s.top)/scale,w:r.width/scale,h:r.height/scale}}
-const needSkip=s=>{const k=s.dataset.needs;if(!k)return false;if(k==='teste'&&window.__ocultaRev)return true;const T=window.__teste;return k==='api'?!T:!(T&&T.participantes>0)};
+const ENSAIO=new URLSearchParams(location.search).has('ensaio');
+const needSkip=s=>{const k=s.dataset.needs;if(!k)return false;if(k==='teste'&&window.__ocultaRev)return true;if(ENSAIO)return false;const T=window.__teste;return k==='api'?!T:!(T&&T.participantes>0)};
 function go(n,instant=false){
   {const d=n>cur?1:-1;while(n>0&&n<slides.length-1&&n!==cur&&needSkip(slides[n]))n+=d}
   if(n<0||n>=slides.length||n===cur)return;settle();
@@ -1100,6 +1101,7 @@ let tx=null;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);d
 setTimeout(()=>document.getElementById('hint').style.opacity=0,4000);
 slides.forEach(reset);
 window.__go=go;window.__slides=slides;
+if(ENSAIO){const b=document.createElement('div');b.textContent='Modo ensaio';b.style.cssText='position:fixed;top:14px;right:16px;z-index:99;background:rgba(177,253,67,.92);color:#000050;border-radius:999px;padding:6px 14px;font:600 13px Outfit,sans-serif;pointer-events:none';document.body.appendChild(b)}
 const start=(parseInt(location.hash.slice(1))||1)-1;
 Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),Promise.race([pollT(),new Promise(r=>setTimeout(r,2500))])]).then(()=>go(Math.max(0,Math.min(slides.length-1,start)),true));
 })();
