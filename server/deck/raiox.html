@@ -976,7 +976,7 @@ HOOKS.qr={enter(s){const host=API?API.replace(/^https?:\/\//,''):location.host;s
     const n=s.querySelector('.qrn'),tm=s.querySelector('.qrtimer'),t0=Date.now();
     const upd=()=>{const T=window.__teste;if(T&&String(T.participantes)!==n.textContent){n.textContent=T.participantes;n.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}};
     upd();clearInterval(qrT);qrT=setInterval(()=>{pollT().then(upd)},1500);
-    clearInterval(qrTick);const tick=()=>{const r=Math.max(0,120-Math.floor((Date.now()-t0)/1000));tm.textContent=r?`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')} para responder`:'Tempo esgotado'};tick();qrTick=setInterval(tick,500)},
+    clearInterval(qrTick);const tick=()=>{const r=Math.max(0,240-Math.floor((Date.now()-t0)/1000));tm.textContent=r?`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')} para responder`:'Tempo esgotado'};tick();qrTick=setInterval(tick,500)},
   leave(s,dir){clearInterval(qrT);clearInterval(qrTick);if(dir>0&&window.__teste&&window.__teste.fase==='aberto')setFase('fechado').then(pollT)}};
 HOOKS.video={enter(s){const v=s.querySelector('video');if(!v.src)v.src=API+'/raiox-lancamento.mp4';try{v.currentTime=0}catch(e){}setTimeout(()=>v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})}),500)},
   leave(s){const v=s.querySelector('video');v.pause()}};

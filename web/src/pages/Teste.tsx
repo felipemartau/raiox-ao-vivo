@@ -35,6 +35,8 @@ export default function Teste() {
   const [problema, setProblema] = useState<Problema | null>(null);
   const [slot, setSlot] = useState<{ dia: Date; hora: string } | null>(null);
   const [erro, setErro] = useState('');
+  const [popup, setPopup] = useState(false);
+  const [feito, setFeito] = useState(() => local.get('feito'));
   const telaRef = useRef(tela);
   telaRef.current = tela;
 
@@ -70,6 +72,10 @@ export default function Teste() {
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
+    setPopup(false);
+    if (tela !== 'agendado' && tela !== 'pedido') return;
+    const t = setTimeout(() => setPopup(true), 1100);
+    return () => clearTimeout(t);
   }, [tela]);
 
   async function entrar() {
@@ -92,10 +98,19 @@ export default function Teste() {
     if (e.wpp) void sendTeste({ etapa: 'abriu' });
   }
 
-  const valor = () => void sendTeste({ etapa: 'valor' });
-  const passo = () => void sendTeste({ etapa: 'passo' });
-
   const voltarCaixa = () => setTela('caixa');
+  const valor = () => void sendTeste({ etapa: 'valor' });
+  const passo = (texto: string) => {
+    void sendTeste({ etapa: 'passo' });
+    setFeito(texto);
+    local.set('feito', texto);
+  };
+  const fim = (node: React.ReactNode) => (
+    <>
+      {node}
+      {popup && <FimSheet onFinish={() => setTela('perguntas')} onBack={voltarCaixa} />}
+    </>
+  );
 
   if (tela === 'carregando') return <main className="glow-bg min-h-[100dvh]" />;
   if (tela === 'persona') return <Persona onStart={() => void entrar()} erro={erro} />;
@@ -105,12 +120,13 @@ export default function Teste() {
       <EmailView
         email={aberto}
         onBack={voltarCaixa}
+        feito={aberto.wpp ? feito : null}
         acao={aberto.wpp ? (grupo === 'A' ? { texto: 'Escolher um horário', ir: () => setTela('agenda') } : { texto: 'Ver o diagnóstico da Farmalume', ir: () => setTela('problema') }) : undefined}
       />
     );
   if (tela === 'agenda') return <Agenda onBack={() => setTela('email')} onPick={(s) => (setSlot(s), setTela('form'))} />;
-  if (tela === 'form' && slot) return <Formulario slot={slot} onBack={() => setTela('agenda')} onConfirm={() => (passo(), setTela('agendado'))} />;
-  if (tela === 'agendado' && slot) return <Agendado slot={slot} onBack={voltarCaixa} />;
+  if (tela === 'form' && slot) return <Formulario slot={slot} onBack={() => setTela('agenda')} onConfirm={() => (passo(`Reunião marcada para ${fmtDia(slot.dia)}, ${slot.hora}.`), setTela('agendado'))} />;
+  if (tela === 'agendado' && slot) return fim(<Agendado slot={slot} onBack={voltarCaixa} />);
 
   if (tela === 'problema' || tela === 'rx-problema')
     return (
@@ -131,7 +147,7 @@ export default function Teste() {
       </Marca>
     );
   if ((tela === 'laudo' || tela === 'rx-laudo') && problema)
-    return (
+    return fim(
       <Marca>
         <LaudoView
           empresa={FARMALUME}
@@ -141,11 +157,11 @@ export default function Teste() {
               <div className="animate-rise mt-8 rounded-3xl bg-ink-2 p-5 ring-1 ring-lime/50" style={{ animationDelay: '700ms' }}>
                 <p className="font-display text-[1.45rem] font-semibold leading-snug">Este laudo usou dados públicos e estimativas. Com os números reais da Farmalume, ele fica completo.</p>
                 <p className="mt-2 text-[15px] leading-snug text-white/70">Você conecta mídia e vendas por um link seguro e recebe o laudo completo em 5 dias úteis, sem custo.</p>
-                <button onClick={() => (passo(), setTela('pedido'))} className="mt-4 w-full rounded-2xl bg-lime py-4 font-display text-lg font-semibold text-ink-2 active:scale-[0.98]">
+                <button onClick={() => (passo('Você pediu o laudo completo. Ele chega em até 5 dias úteis.'), setTela('pedido'))} className="mt-4 w-full rounded-2xl bg-lime py-4 font-display text-lg font-semibold text-ink-2 active:scale-[0.98]">
                   Quero o laudo com os nossos dados
                 </button>
-                <button onClick={voltarCaixa} className="mt-2 w-full rounded-2xl py-3 text-[15px] text-white/60">
-                  Agora não, voltar para a caixa de entrada
+                <button onClick={() => setPopup(true)} className="mt-2 w-full rounded-2xl py-3 text-[15px] text-white/60">
+                  Agora não
                 </button>
               </div>
             ) : (
@@ -159,7 +175,7 @@ export default function Teste() {
     );
 
   if (tela === 'pedido')
-    return (
+    return fim(
       <Marca>
         <section className="animate-rise mt-10">
           <div className="grid h-16 w-16 place-items-center rounded-full bg-lime font-display text-3xl font-bold text-ink-2">✓</div>
@@ -280,7 +296,7 @@ function Caixa({ emails, lidos, onOpen, onDone }: { emails: Email[]; lidos: Set<
   );
 }
 
-function EmailView({ email, onBack, acao }: { email: Email; onBack: () => void; acao?: { texto: string; ir: () => void } }) {
+function EmailView({ email, onBack, acao, feito }: { email: Email; onBack: () => void; acao?: { texto: string; ir: () => void }; feito?: string | null }) {
   return (
     <main className="sys min-h-[100dvh] bg-white pb-10 text-[#1F2328]">
       <header className="sticky top-0 border-b border-black/5 bg-white/95 px-5 py-3 backdrop-blur">
@@ -302,7 +318,8 @@ function EmailView({ email, onBack, acao }: { email: Email; onBack: () => void; 
             <p key={i}>{p}</p>
           ))}
         </div>
-        {acao && (
+        {acao && feito && <p className="mt-8 rounded-xl bg-[#ECFDF3] px-4 py-4 text-[16px] font-medium text-[#166534]">{feito}</p>}
+        {acao && !feito && (
           <button onClick={acao.ir} className="mt-8 w-full rounded-xl bg-[#000050] py-4 text-lg font-semibold text-white active:scale-[0.98]">
             {acao.texto}
           </button>
@@ -443,6 +460,24 @@ function Agendado({ slot, onBack }: { slot: { dia: Date; hora: string }; onBack:
         Voltar para a caixa de entrada
       </button>
     </main>
+  );
+}
+
+function FimSheet({ onFinish, onBack }: { onFinish: () => void; onBack: () => void }) {
+  return (
+    <div className="sys fixed inset-0 z-50 flex items-end bg-black/45" onClick={onBack}>
+      <div className="animate-rise w-full rounded-t-3xl bg-white px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 text-[#1F2328]" onClick={(e) => e.stopPropagation()}>
+        <i className="mx-auto mb-5 block h-1.5 w-10 rounded-full bg-[#D1D5DB]" />
+        <p className="text-[1.35rem] font-semibold leading-snug">Mais alguma coisa nesta manhã?</p>
+        <p className="mt-1.5 text-[16px] text-[#6B7280]">Você pode voltar para os e-mails ou encerrar a sua manhã.</p>
+        <button onClick={onFinish} className="mt-5 w-full rounded-xl bg-[#1F2328] py-4 text-lg font-semibold text-white active:scale-[0.98]">
+          Terminar minha manhã
+        </button>
+        <button onClick={onBack} className="mt-2 w-full rounded-xl border border-[#D1D5DB] py-4 text-lg font-semibold active:scale-[0.98]">
+          Voltar para a caixa de entrada
+        </button>
+      </div>
+    </div>
   );
 }
 
