@@ -98,13 +98,13 @@ export const EMAIL_B: Email = {
   id: 'wpp',
   wpp: true,
   de: 'Mariana Costa, WPP Media',
-  assunto: 'Raio-X grátis: quanto da sua mídia vira venda no balcão',
-  previa: 'Escolha o seu maior problema e veja o laudo da Farmalume em 1 minuto.',
+  assunto: 'Encontramos R$ 180 mil por mês na mídia da Farmalume',
+  previa: 'Cruzamos a sua mídia com a venda das 380 lojas. Veja onde está esse dinheiro.',
   hora: '8:47',
   corpo: [
     'Olá, tudo bem?',
-    'Montamos um Raio-X gratuito que cruza a mídia da Farmalume com a venda das lojas e mostra quanto da verba vira venda no balcão.',
-    'Escolha o seu maior problema e veja o laudo em menos de 1 minuto.',
+    'Cruzamos o plano de mídia da Farmalume com a venda das 380 lojas e encontramos um padrão que nenhum relatório de mídia mostra: cerca de R$ 180 mil por mês estão em canais que não movem a venda no balcão.',
+    'Separei o diagnóstico para você. Escolha o problema que mais pesa hoje e veja onde está esse dinheiro em menos de 1 minuto.',
     'Abraço, Mariana',
   ],
 };
@@ -152,7 +152,8 @@ export type Respostas = { novo: string; faz: string; passo: string };
 export type GrupoView = {
   n: number;
   abriram: number; // abriram o e-mail da WPP
-  valor: number; // A: marcaram a reunião; B: viram o laudo
+  valor: number; // B: viram o laudo (A só vê valor na reunião)
+  passo: number; // deram o próximo passo: A marcou a reunião, B pediu o laudo com os próprios dados
   terminaram: number; // responderam as perguntas
   novo: number; // "mostrou algo novo" = sim
   acertou: number; // acertaram o que o Data Sync faz

@@ -13,6 +13,7 @@ type Participante = {
   entrouEm: number;
   abriuEm?: number;
   valorEm?: number;
+  passoEm?: number;
   respostas?: { novo: string; faz: string; passo: string };
   eventos: number;
 };
@@ -37,11 +38,11 @@ export function grupoDe(token: unknown): Grupo | null {
   return typeof token === 'string' ? (participantes.get(token)?.grupo ?? null) : null;
 }
 
-export type Etapa = 'entrou' | 'abriu' | 'valor' | 'respostas';
+export type Etapa = 'entrou' | 'abriu' | 'valor' | 'passo' | 'respostas';
 
 export function registrar(token: unknown, etapa: unknown, body: Record<string, unknown> = {}, now = Date.now()): ({ ok: true; grupo: Grupo }) | AckError {
   if (typeof token !== 'string' || !TOKEN.test(token)) return err('Aparelho não identificado.', 'token');
-  if (etapa !== 'entrou' && etapa !== 'abriu' && etapa !== 'valor' && etapa !== 'respostas') return err('Etapa inválida.', 'etapa');
+  if (etapa !== 'entrou' && etapa !== 'abriu' && etapa !== 'valor' && etapa !== 'passo' && etapa !== 'respostas') return err('Etapa inválida.', 'etapa');
 
   let p = participantes.get(token);
   if (fase !== 'aberto') return err('O teste já foi encerrado.', 'fechado');
@@ -57,6 +58,10 @@ export function registrar(token: unknown, etapa: unknown, body: Record<string, u
   if (etapa === 'valor') {
     p.abriuEm ??= now;
     p.valorEm ??= now;
+  }
+  if (etapa === 'passo') {
+    p.abriuEm ??= now;
+    p.passoEm ??= now;
   }
   if (etapa === 'respostas') {
     const { novo, faz, passo } = body;
@@ -74,7 +79,7 @@ function mediana(xs: number[]): number | null {
 }
 
 function viewGrupo(g: Grupo): GrupoView {
-  const v: GrupoView = { n: 0, abriram: 0, valor: 0, terminaram: 0, novo: 0, acertou: 0, agora: 0, depois: 0, ignorar: 0, segundosAteValor: null };
+  const v: GrupoView = { n: 0, abriram: 0, valor: 0, passo: 0, terminaram: 0, novo: 0, acertou: 0, agora: 0, depois: 0, ignorar: 0, segundosAteValor: null };
   const tempos: number[] = [];
   for (const p of participantes.values()) {
     if (p.grupo !== g) continue;
@@ -84,6 +89,7 @@ function viewGrupo(g: Grupo): GrupoView {
       v.valor++;
       if (p.abriuEm) tempos.push((p.valorEm - p.abriuEm) / 1000);
     }
+    if (p.passoEm) v.passo++;
     if (p.respostas) {
       v.terminaram++;
       if (p.respostas.novo === 'sim') v.novo++;

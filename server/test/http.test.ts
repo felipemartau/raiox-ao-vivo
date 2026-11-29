@@ -126,6 +126,7 @@ describe('rotas HTTP', () => {
     expect([r1.grupo, r2.grupo]).toEqual(['A', 'B']);
     await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'abriu' });
     await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'valor' });
+    await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'passo' });
     expect((await post('/api/teste', { token: 'tokenHTTPB1', etapa: 'respostas', novo: 'sim', faz: 'cruza', passo: 'agora' })).status).toBe(200);
     expect((await post('/api/teste', { token: 'tokenHTTPA1', etapa: 'respostas', novo: 'sim' })).status).toBe(400);
     expect((await post(`/api/teste/fase?k=${ADMIN}`, { fase: 'fechado' })).status).toBe(200);
@@ -134,7 +135,7 @@ describe('rotas HTTP', () => {
     expect(eu).toEqual({ fase: 'fechado', grupo: 'A' });
     const v = await (await fetch(base + '/api/teste')).json();
     expect(v.participantes).toBe(2);
-    expect(v.B).toMatchObject({ n: 1, abriram: 1, valor: 1, terminaram: 1, novo: 1, acertou: 1, agora: 1 });
+    expect(v.B).toMatchObject({ n: 1, abriram: 1, valor: 1, passo: 1, terminaram: 1, novo: 1, acertou: 1, agora: 1 });
     expect(v.A).toMatchObject({ n: 1, abriram: 0, valor: 0, terminaram: 0 });
   });
 

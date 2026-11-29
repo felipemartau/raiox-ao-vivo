@@ -31,7 +31,8 @@ async function celular(i: number) {
     await send({ token, etapa: 'abriu' });
     await wait(b ? 30000 + Math.random() * 25000 : 40000 + Math.random() * 30000);
     viuValor = Math.random() < (b ? 0.85 : 0.35);
-    if (viuValor) await send({ token, etapa: 'valor' });
+    if (viuValor && b) await send({ token, etapa: 'valor' });
+    if (viuValor && Math.random() < (b ? 0.7 : 1)) await send({ token, etapa: 'passo' });
   }
   if (Math.random() < 0.1) return; // largou no meio
   await wait(1000 + Math.random() * 3000);

@@ -15,6 +15,7 @@ type Tela =
   | 'problema'
   | 'scan'
   | 'laudo'
+  | 'pedido'
   | 'perguntas'
   | 'espera'
   | 'encerrado'
@@ -91,9 +92,8 @@ export default function Teste() {
     if (e.wpp) void sendTeste({ etapa: 'abriu' });
   }
 
-  function valor() {
-    void sendTeste({ etapa: 'valor' });
-  }
+  const valor = () => void sendTeste({ etapa: 'valor' });
+  const passo = () => void sendTeste({ etapa: 'passo' });
 
   const voltarCaixa = () => setTela('caixa');
 
@@ -105,11 +105,11 @@ export default function Teste() {
       <EmailView
         email={aberto}
         onBack={voltarCaixa}
-        acao={aberto.wpp ? (grupo === 'A' ? { texto: 'Escolher um horário', ir: () => setTela('agenda') } : { texto: 'Ver o Raio-X da Farmalume', ir: () => setTela('problema') }) : undefined}
+        acao={aberto.wpp ? (grupo === 'A' ? { texto: 'Escolher um horário', ir: () => setTela('agenda') } : { texto: 'Ver o diagnóstico da Farmalume', ir: () => setTela('problema') }) : undefined}
       />
     );
   if (tela === 'agenda') return <Agenda onBack={() => setTela('email')} onPick={(s) => (setSlot(s), setTela('form'))} />;
-  if (tela === 'form' && slot) return <Formulario slot={slot} onBack={() => setTela('agenda')} onConfirm={() => (valor(), setTela('agendado'))} />;
+  if (tela === 'form' && slot) return <Formulario slot={slot} onBack={() => setTela('agenda')} onConfirm={() => (passo(), setTela('agendado'))} />;
   if (tela === 'agendado' && slot) return <Agendado slot={slot} onBack={voltarCaixa} />;
 
   if (tela === 'problema' || tela === 'rx-problema')
@@ -138,9 +138,16 @@ export default function Teste() {
           problema={problema}
           rodape={
             tela === 'laudo' ? (
-              <button onClick={voltarCaixa} className="mt-8 w-full rounded-2xl bg-white/10 py-4 font-display text-lg font-semibold active:scale-[0.98]">
-                Voltar para a caixa de entrada
-              </button>
+              <div className="animate-rise mt-8 rounded-3xl bg-ink-2 p-5 ring-1 ring-lime/50" style={{ animationDelay: '700ms' }}>
+                <p className="font-display text-[1.45rem] font-semibold leading-snug">Este laudo usou dados públicos e estimativas. Com os números reais da Farmalume, ele fica completo.</p>
+                <p className="mt-2 text-[15px] leading-snug text-white/70">Você conecta mídia e vendas por um link seguro e recebe o laudo completo em 5 dias úteis, sem custo.</p>
+                <button onClick={() => (passo(), setTela('pedido'))} className="mt-4 w-full rounded-2xl bg-lime py-4 font-display text-lg font-semibold text-ink-2 active:scale-[0.98]">
+                  Quero o laudo com os nossos dados
+                </button>
+                <button onClick={voltarCaixa} className="mt-2 w-full rounded-2xl py-3 text-[15px] text-white/60">
+                  Agora não, voltar para a caixa de entrada
+                </button>
+              </div>
             ) : (
               <a href="/raiox" className="mt-8 block w-full rounded-2xl bg-lime py-4 text-center font-display text-lg font-semibold text-ink-2 active:scale-[0.98]">
                 Fazer o Raio-X de outra empresa
@@ -151,6 +158,19 @@ export default function Teste() {
       </Marca>
     );
 
+  if (tela === 'pedido')
+    return (
+      <Marca>
+        <section className="animate-rise mt-10">
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-lime font-display text-3xl font-bold text-ink-2">✓</div>
+          <h1 className="mt-6 font-display text-[2rem] font-semibold leading-[1.1]">Pedido feito.</h1>
+          <p className="mt-4 text-lg leading-relaxed text-white/80">A Mariana manda hoje o link seguro para conectar a mídia e a venda das lojas. O laudo completo da Farmalume chega em até 5 dias úteis.</p>
+          <button onClick={voltarCaixa} className="mt-8 w-full rounded-2xl bg-white/10 py-4 font-display text-lg font-semibold active:scale-[0.98]">
+            Voltar para a caixa de entrada
+          </button>
+        </section>
+      </Marca>
+    );
   if (tela === 'perguntas') return <Perguntas onBack={voltarCaixa} onDone={() => (local.set('terminou', '1'), setTela('espera'))} />;
   if (tela === 'espera') return <Espera titulo="Obrigado." />;
   if (tela === 'encerrado') return <Espera titulo="O tempo acabou." />;
@@ -477,7 +497,7 @@ function Espera({ titulo }: { titulo: string }) {
   return (
     <main className="glow-bg flex min-h-[100dvh] flex-col justify-center px-7">
       <h1 className="font-display text-[2.4rem] font-semibold leading-[1.08]">{titulo}</h1>
-      <p className="mt-4 text-xl leading-relaxed text-white/80">No fim da apresentação você vai entender para que serviu isso. Pode guardar o celular.</p>
+      <p className="mt-4 text-xl leading-relaxed text-white/80">Pode guardar o celular.</p>
     </main>
   );
 }

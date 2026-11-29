@@ -779,7 +779,7 @@ ul.ck li::before{content:"";position:absolute;left:0;top:7px;width:24px;height:2
       <div data-in="rise" data-d="500"><div class="mtag"><b>A, convite para reunião</b><span class="rvna"></span></div>
         <div class="mail"><div class="who"><span class="av">MC</span>Mariana Costa, WPP Media</div><h3>Data Sync: podemos marcar 30 minutos?</h3><p>Levava para uma agenda, um formulário e uma reunião daqui a 9 dias.</p></div></div>
       <div data-in="rise" data-d="650"><div class="mtag b"><b>B, <span class="nw">Raio-X</span></b><span class="rvnb"></span></div>
-        <div class="mail"><div class="who"><span class="av">MC</span>Mariana Costa, WPP Media</div><h3>Raio-X grátis: quanto da sua mídia vira venda no balcão</h3><p>Levava direto para o laudo da Farmalume, em menos de um minuto.</p></div></div>
+        <div class="mail"><div class="who"><span class="av">MC</span>Mariana Costa, WPP Media</div><h3>Encontramos R$ 180 mil por mês na mídia da Farmalume</h3><p>Levava a um diagnóstico da Farmalume em menos de um minuto, e dali ao pedido do laudo completo.</p></div></div>
     </div>
   </div>
 </section>
@@ -982,7 +982,7 @@ HOOKS.video={enter(s){const v=s.querySelector('video');if(!v.src)v.src=API+'/rai
   leave(s){const v=s.querySelector('video');v.pause()}};
 HOOKS.rev1={enter(s){const T=window.__teste;if(T){s.querySelector('.rvna').textContent=T.A.n+' pessoas';s.querySelector('.rvnb').textContent=T.B.n+' pessoas';if(T.fase!=='revelado')setFase('revelado').then(pollT)}},leave(){}};
 HOOKS.rev2={enter(s){const T=window.__teste,box=s.querySelector('.rv');if(!T)return;
-    const M=[['Abriram o e-mail da WPP','abriram'],['Viram valor: A marcou reunião, B viu o laudo','valor'],['Dizem que o e-mail mostrou algo novo','novo'],['Sabem o que o Data Sync faz','acertou'],['Querem falar com a WPP esta semana','agora']];
+    const M=[['Abriram o e-mail da WPP','abriram'],['Deram o próximo passo: A marcou reunião, B pediu o laudo completo','passo'],['Dizem que o e-mail mostrou algo novo','novo'],['Sabem o que o Data Sync faz','acertou'],['Querem falar com a WPP esta semana','agora']];
     box.innerHTML='';
     M.forEach(([nome,k],i)=>{const a=pctg(T.A[k],T.A.n),b=pctg(T.B[k],T.B.n);const r=document.createElement('div');r.className='rvr';
       r.innerHTML=`<span></span><div class="rvb"><div><i><u></u></i><em>0%</em></div><div class="b"><i><u></u></i><em>0%</em></div></div>`;r.querySelector('span').textContent=nome;box.appendChild(r);

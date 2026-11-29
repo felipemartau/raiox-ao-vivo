@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { DIAS_ATE_REUNIAO, type GrupoView, type TesteView } from '../../../shared/teste.ts';
 import { emitAck, onEveryConnect, socket, useConnected } from '../lib/socket.ts';
 
-const G0: GrupoView = { n: 0, abriram: 0, valor: 0, terminaram: 0, novo: 0, acertou: 0, agora: 0, depois: 0, ignorar: 0, segundosAteValor: null };
+const G0: GrupoView = { n: 0, abriram: 0, valor: 0, passo: 0, terminaram: 0, novo: 0, acertou: 0, agora: 0, depois: 0, ignorar: 0, segundosAteValor: null };
 const VAZIO: TesteView = { fase: 'aberto', participantes: 0, A: G0, B: G0 };
 
 export function useTeste(): TesteView {
@@ -28,7 +28,7 @@ const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 export function metricas(v: TesteView) {
   return [
     { nome: 'Abriram o e-mail da WPP', a: pct(v.A.abriram, v.A.n), b: pct(v.B.abriram, v.B.n) },
-    { nome: 'Viram valor (A marcou reunião, B viu o laudo)', a: pct(v.A.valor, v.A.n), b: pct(v.B.valor, v.B.n) },
+    { nome: 'Deram o próximo passo (A marcou reunião, B pediu o laudo completo)', a: pct(v.A.passo, v.A.n), b: pct(v.B.passo, v.B.n) },
     { nome: 'Dizem que o e-mail mostrou algo novo', a: pct(v.A.novo, v.A.n), b: pct(v.B.novo, v.B.n) },
     { nome: 'Sabem o que o Data Sync faz', a: pct(v.A.acertou, v.A.n), b: pct(v.B.acertou, v.B.n) },
     { nome: 'Querem falar com a WPP esta semana', a: pct(v.A.agora, v.A.n), b: pct(v.B.agora, v.B.n) },
