@@ -334,6 +334,45 @@ ul.ck li::before{content:"";position:absolute;left:0;top:7px;width:24px;height:2
 .lp2 .nd{width:220px}.lp2 .nd b{font-size:32px}.lp2 .nd span{font-size:24px}
 .met .body{font-size:30px;line-height:1.35;color:var(--mist)}
 .light .st2 .body,.light .met .body{color:#4A4D7E}
+.qrw{display:grid;grid-template-columns:600px 1fr;gap:110px;align-items:center;height:100%}
+.qrcard{background:#fff;border-radius:40px;padding:44px;text-align:center;box-shadow:0 40px 100px -40px rgba(0,0,0,.7)}
+.qrcard img{width:512px;height:512px;display:block}
+.qrcard p{margin-top:26px;font-size:30px;font-weight:600;color:var(--navy);letter-spacing:-.01em}
+.qrlive{display:flex;align-items:baseline;gap:26px;margin-top:64px}
+.qrn{font-size:170px;font-weight:300;letter-spacing:-.05em;line-height:.9;color:var(--lime);font-variant-numeric:tabular-nums}
+.qrl{font-size:38px;color:#fff}
+.qrtimer{font-size:30px;margin-top:22px;font-variant-numeric:tabular-nums}
+.qrwarn{font-size:24px;margin-top:16px;color:#FF8A8A}
+.slide.vid{padding:0!important}
+.vfull{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#00002E}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:70px}
+.steps3 div{border-top:3px solid var(--navy);padding-top:22px}
+.steps3 b{display:block;font-size:40px;font-weight:500;letter-spacing:-.02em}
+.steps3 span{display:block;font-size:28px;margin-top:8px;color:#4A4C7A}
+.mails{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:10px}
+.mail{background:#fff;border-radius:30px;padding:38px 42px;color:#1F2328;box-shadow:0 40px 90px -40px rgba(0,0,0,.6)}
+.mail .who{display:flex;align-items:center;gap:18px;font-size:26px;color:#4B5563}
+.mail .av{width:58px;height:58px;border-radius:50%;background:#2E9E6B;color:#fff;display:grid;place-items:center;font-weight:600;font-size:24px}
+.mail h3{font-size:40px;font-weight:600;line-height:1.2;margin-top:24px;letter-spacing:-.01em}
+.mail p{font-size:28px;line-height:1.35;color:#4B5563;margin-top:12px}
+.mtag{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;font-size:30px}
+.mtag b{font-weight:500}.mtag span{color:var(--mist)}
+.mtag.b b,.mtag.b b *{color:var(--lime)}
+.rv{display:grid;gap:18px;margin-top:4px}
+.rvr{display:grid;grid-template-columns:520px 1fr;gap:40px;align-items:center}
+.rvr>span{font-size:29px;line-height:1.2;color:#fff}
+.rvb{display:grid;gap:6px}
+.rvb div{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:20px}
+.rvb i{display:block;height:22px;border-radius:11px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.rvb i u{position:absolute;inset:0 auto 0 0;width:0;border-radius:15px;background:#6E7099;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.rvb .b i u{background:var(--lime)}
+.rvb em{font-style:normal;font-size:32px;line-height:1;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.rvb .b em{color:var(--lime)}
+.rvleg{display:flex;gap:40px;font-size:28px;color:var(--mist);margin-bottom:18px}
+.rvleg i{display:inline-block;width:20px;height:20px;border-radius:50%;margin-right:12px;vertical-align:-2px;background:#6E7099}
+.rvleg .b i{background:var(--lime)}
+.rvt{font-size:46px;font-weight:500;letter-spacing:-.02em}
+.rvt .a{color:var(--mist)}.rvt .b{color:var(--lime)}.rvt small{font-size:30px;color:var(--dim);margin:0 22px}
 </style>
 </head>
 <body>
@@ -347,6 +386,35 @@ ul.ck li::before{content:"";position:absolute;left:0;top:7px;width:24px;height:2
   <div><div class="logo" id="logo"><span id="logoTxt">Data Sync</span><i class="scanbar" id="logoBar"></i></div></div>
   <p class="lead" data-in="rise" data-d="1000" style="font-size:44px;margin-top:56px;max-width:1100px;color:#fff">Um método para conquistar clientes fora do grupo, começando por um diagnóstico gratuito</p>
   <p data-in="pop" data-d="1400" style="margin-top:50px"><span class="pill">Proposta de growth para a WPP Media</span></p>
+</section>
+
+<!-- 1b QR DO TESTE -->
+<section class="slide" data-tr="push" data-hook="qr" data-needs="api">
+  <div class="qrw">
+    <div class="qrcard" data-in="rise" data-d="300"><img class="qrimg" alt=""><p class="qrurl"></p></div>
+    <div>
+      <h2 class="t" data-in="words" style="font-size:80px">Antes de começar, pegue o celular</h2>
+      <p class="lead" data-in="rise" data-d="500" style="font-size:36px;margin-top:30px;color:#fff;max-width:900px">Você é diretor ou diretora de marketing de uma rede de farmácias. É segunda, 9h, e você acabou de chegar no escritório.</p>
+      <div class="qrlive" data-in="rise" data-d="700"><span class="qrn">0</span><span class="qrl">decisores participando</span></div>
+      <p class="qrtimer mist"></p>
+      <p class="qrwarn"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 1c VIDEO -->
+<section class="slide vid" data-tr="push" data-hook="video" data-needs="api">
+  <video class="vfull" preload="auto" playsinline></video>
+</section>
+
+<!-- 1d O QUE E -->
+<section class="slide light" data-tr="push">
+  <h2 class="t" data-in="words" style="font-size:80px;max-width:1600px">O <span class="nw">Raio-X</span> é um diagnóstico grátis que mostra o que a mídia vende, e leva o cliente até o Data Sync</h2>
+  <div class="steps3">
+    <div data-in="rise" data-d="700"><b>Diagnóstico grátis</b><span>antes de qualquer conversa comercial</span></div>
+    <div data-in="rise" data-d="820"><b>Laudo em 5 dias</b><span>mídia e venda da loja no mesmo número</span></div>
+    <div data-in="rise" data-d="940"><b>Contrato do Data Sync</b><span>o painel passa a mostrar isso toda semana</span></div>
+  </div>
 </section>
 
 <!-- 2 CONTEXTO -->
@@ -703,6 +771,29 @@ ul.ck li::before{content:"";position:absolute;left:0;top:7px;width:24px;height:2
   </div>
 </section>
 
+<!-- 26b REVELACAO: E-MAILS -->
+<section class="slide" data-tr="push" data-hook="rev1" data-needs="teste">
+  <h2 class="t" data-in="words" style="font-size:68px">Lembram do QR do início? Metade da sala recebeu outro <span class="nw">e-mail</span></h2>
+  <div class="ev">
+    <div class="mails">
+      <div data-in="rise" data-d="500"><div class="mtag"><b>A, convite para reunião</b><span class="rvna"></span></div>
+        <div class="mail"><div class="who"><span class="av">MC</span>Mariana Costa, WPP Media</div><h3>Data Sync: podemos marcar 30 minutos?</h3><p>Levava para uma agenda, um formulário e uma reunião daqui a 9 dias.</p></div></div>
+      <div data-in="rise" data-d="650"><div class="mtag b"><b>B, <span class="nw">Raio-X</span></b><span class="rvnb"></span></div>
+        <div class="mail"><div class="who"><span class="av">MC</span>Mariana Costa, WPP Media</div><h3>Raio-X grátis: quanto da sua mídia vira venda no balcão</h3><p>Levava direto para o laudo da Farmalume, em menos de um minuto.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 26c REVELACAO: RESULTADO -->
+<section class="slide" data-tr="slide" data-hook="rev2" data-needs="teste">
+  <h2 class="t" data-in="words" style="font-size:68px">O resultado desta sala</h2>
+  <div class="ev">
+    <div class="rvleg" data-in="fade" data-d="300"><span><i></i>A, convite para reunião</span><span class="b"><i></i>B, <span class="nw">Raio-X</span></span></div>
+    <div class="rv"></div>
+    <p class="note" data-in="fade" data-d="1400" style="margin-top:26px">Amostra desta sala, para demonstração. O teste de verdade são as 48 contas, com 8 semanas para decidir.</p>
+  </div>
+</section>
+
 <!-- 27 INVESTIMENTO -->
 <section class="slide light" data-tr="push">
   <h2 class="t" data-in="words">O plano de 12 meses custa cerca de <span class="nw">R$ 250 mil</span>, e dois contratos cobrem esse valor</h2>
@@ -871,8 +962,38 @@ function showScr(s,i){const im=[...s.querySelectorAll('.vp img')],cp=[...s.query
   cp.forEach((c,k)=>c.classList.toggle('on',k===i));scI=i}
 const HOOKS={screens:{enter(s){scI=-1;s.querySelectorAll('.vp img').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.style.opacity=0});setTimeout(()=>showScr(s,0),450);clearInterval(scT);scT=setInterval(()=>showScr(s,(scI+1)%6),2800);
   s.querySelectorAll('.cap').forEach((c,k)=>c.onclick=e=>{e.stopPropagation();showScr(s,k);clearInterval(scT);scT=setInterval(()=>showScr(s,(scI+1)%6),2800)})},leave(){clearInterval(scT)}}};
+/* ---- teste A/B ao vivo (servidor do app) ---- */
+const API=location.protocol.startsWith('http')?'':'https://raiox-ao-vivo.onrender.com';
+window.__teste=null;
+const pollT=async()=>{try{const r=await fetch(API+'/api/teste',{cache:'no-store'});if(r.ok)window.__teste=await r.json()}catch(e){}};
+pollT();setInterval(pollT,2000);
+const akey=()=>{try{return localStorage.getItem('raiox:adminKey')||''}catch(e){return ''}};
+const setFase=f=>fetch(API+'/api/teste/fase?k='+encodeURIComponent(akey()),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fase:f})}).then(r=>r.ok).catch(()=>false);
+const pctg=(a,b)=>b?Math.round(a/b*100):0;
+let qrT=null,qrTick=null;
+HOOKS.qr={enter(s){const host=API?API.replace(/^https?:\/\//,''):location.host;s.querySelector('.qrimg').src=API+'/qr.svg';s.querySelector('.qrurl').textContent=host;
+    s.querySelector('.qrwarn').textContent=akey()?'':'Sem a chave do apresentador neste navegador: abra /admin e salve a ADMIN_KEY.';
+    const n=s.querySelector('.qrn'),tm=s.querySelector('.qrtimer'),t0=Date.now();
+    const upd=()=>{const T=window.__teste;if(T&&String(T.participantes)!==n.textContent){n.textContent=T.participantes;n.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}};
+    upd();clearInterval(qrT);qrT=setInterval(()=>{pollT().then(upd)},1500);
+    clearInterval(qrTick);const tick=()=>{const r=Math.max(0,120-Math.floor((Date.now()-t0)/1000));tm.textContent=r?`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')} para responder`:'Tempo esgotado'};tick();qrTick=setInterval(tick,500)},
+  leave(s,dir){clearInterval(qrT);clearInterval(qrTick);if(dir>0&&window.__teste&&window.__teste.fase==='aberto')setFase('fechado').then(pollT)}};
+HOOKS.video={enter(s){const v=s.querySelector('video');if(!v.src)v.src=API+'/raiox-lancamento.mp4';try{v.currentTime=0}catch(e){}setTimeout(()=>v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})}),500)},
+  leave(s){const v=s.querySelector('video');v.pause()}};
+HOOKS.rev1={enter(s){const T=window.__teste;if(T){s.querySelector('.rvna').textContent=T.A.n+' pessoas';s.querySelector('.rvnb').textContent=T.B.n+' pessoas';if(T.fase!=='revelado')setFase('revelado').then(pollT)}},leave(){}};
+HOOKS.rev2={enter(s){const T=window.__teste,box=s.querySelector('.rv');if(!T)return;
+    const M=[['Abriram o e-mail da WPP','abriram'],['Viram valor: A marcou reunião, B viu o laudo','valor'],['Dizem que o e-mail mostrou algo novo','novo'],['Sabem o que o Data Sync faz','acertou'],['Querem falar com a WPP esta semana','agora']];
+    box.innerHTML='';
+    M.forEach(([nome,k],i)=>{const a=pctg(T.A[k],T.A.n),b=pctg(T.B[k],T.B.n);const r=document.createElement('div');r.className='rvr';
+      r.innerHTML=`<span></span><div class="rvb"><div><i><u></u></i><em>0%</em></div><div class="b"><i><u></u></i><em>0%</em></div></div>`;r.querySelector('span').textContent=nome;box.appendChild(r);
+      r.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:500,delay:350+i*110,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+      const u=r.querySelectorAll('u'),em=r.querySelectorAll('em');
+      setTimeout(()=>{u[0].style.width=a+'%';u[1].style.width=b+'%';[[em[0],a],[em[1],b]].forEach(([e,v])=>{const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/1100);e.textContent=Math.round(v*(1-Math.pow(1-p,3)))+'%';if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})},500+i*110)});
+    const t=document.createElement('div');t.className='rvr';const sb=T.B.segundosAteValor;
+    t.innerHTML=`<span>Tempo até ver valor</span><p class="rvt"><span class="a">9 dias</span><small>contra</small><span class="b"></span></p>`;t.querySelector('.b').textContent=sb==null?'sem dado':sb+' segundos';box.appendChild(t);
+    t.animate([{opacity:0},{opacity:1}],{duration:500,delay:350+M.length*110+300,fill:'backwards'})},leave(){}};
 const hookEnter=s=>{const h=s.dataset.hook;if(h&&HOOKS[h])HOOKS[h].enter(s)};
-const hookLeave=s=>{const h=s&&s.dataset.hook;if(h&&HOOKS[h])HOOKS[h].leave(s)};
+const hookLeave=(s,dir)=>{const h=s&&s.dataset.hook;if(h&&HOOKS[h])HOOKS[h].leave(s,dir)};
 
 /* ---- transitions ---- */
 const beam=document.getElementById('beam');
@@ -881,12 +1002,14 @@ function settle(){running.forEach(a=>{try{a.finish()}catch(e){}});running=[];if(
 function cleanup(from,to){if(from){from.classList.remove('on');from.getAnimations().forEach(a=>a.cancel());from.style.cssText='';from.querySelectorAll('[data-share]').forEach(e=>{e.getAnimations().forEach(a=>a.cancel());e.style.opacity='';e.style.transformOrigin=''})}
   to.getAnimations().forEach(a=>a.cancel());to.style.cssText='';to.querySelectorAll('[data-share]').forEach(e=>{e.getAnimations().forEach(a=>a.cancel());e.style.opacity=''});beam.style.opacity=0}
 function rectIn(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:(r.left-s.left)/scale,y:(r.top-s.top)/scale,w:r.width/scale,h:r.height/scale}}
+const needSkip=s=>{const k=s.dataset.needs;if(!k)return false;const T=window.__teste;return k==='api'?!T:!(T&&T.participantes>0)};
 function go(n,instant=false){
+  {const d=n>cur?1:-1;while(n>0&&n<slides.length-1&&n!==cur&&needSkip(slides[n]))n+=d}
   if(n<0||n>=slides.length||n===cur)return;settle();
   const from=cur>=0?slides[cur]:null,to=slides[n],dir=n>cur?1:-1;
-  const blk=i=>[0,5,11,17,23].filter(x=>x<=i).length,vert=cur>=0&&blk(cur)!==blk(n);
+  const blk=i=>[0,8,14,20,26].filter(x=>x<=i).length,vert=cur>=0&&blk(cur)!==blk(n);
   const D=vert?{x:0,y:dir}:{x:dir,y:0};window.__dirv=(!from||instant||RM)?null:D;
-  hookLeave(from);reset(to);to.classList.add('on');
+  hookLeave(from,dir);reset(to);to.classList.add('on');
   cur=n;window.__cur=n;document.getElementById('prog').style.width=((n+1)/slides.length*100)+'%';try{history.replaceState(null,'','#'+(n+1))}catch(e){}
   moveBg(n);
   if(!from||instant||RM){if(from)cleanup(from,to);build(to);return}
@@ -932,7 +1055,7 @@ setTimeout(()=>document.getElementById('hint').style.opacity=0,4000);
 slides.forEach(reset);
 window.__go=go;window.__slides=slides;
 const start=(parseInt(location.hash.slice(1))||1)-1;
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>go(Math.max(0,Math.min(slides.length-1,start)),true));
+Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),Promise.race([pollT(),new Promise(r=>setTimeout(r,2500))])]).then(()=>go(Math.max(0,Math.min(slides.length-1,start)),true));
 })();
 </script>
 <script>
