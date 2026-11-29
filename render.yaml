@@ -1,0 +1,25 @@
+# Blueprint do Render: um único Web Service com o Raio-X ao vivo, o funil, o deck e as missões.
+# Baseado no Kit Aula Gamificada, de ricardo-guimaraes (CC BY 4.0).
+# No Render: New → Blueprint → escolha este repositório.
+services:
+  - type: web
+    name: raiox-ao-vivo
+    runtime: node
+    plan: free # o free "dorme" após 15 min parado: abra o deck 10 min antes de apresentar
+    region: virginia
+    numInstances: 1 # o funil vive na memória: nunca rode mais de uma instância
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Endereço da apresentação.
+      - key: DECK_PATH
+        value: /apresentacao
+      # Chave do apresentador (zera funil e missões): o Render sorteia uma; veja em Environment.
+      - key: ADMIN_KEY
+        generateValue: true
